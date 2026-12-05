@@ -1,0 +1,13 @@
+dist/
+node_modules/
+.npm-cache/
+work/
+*.log
+.env
+.env.*
+!.env.example
+outputs/*.zip
+outputs/*.ps1
+REVISION.md
+docs/superpowers/
+2026-12-03-grade3-unitary-method-design.md

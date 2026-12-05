@@ -1,0 +1,68 @@
+import { topics } from './topics.js';
+const icon = (name, size = 20) => {
+  const common = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
+  const paths = {
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h7"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    back: '<path d="m15 18-6-6 6-6M9 12h10"/>',
+    replay: '<path d="M4 11a8 8 0 1 1 2.3 5.7M4 4v7h7"/>',
+    check: '<path d="m5 12 4 4L19 6"/>',
+    spark: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l1 2.5 2.5 1-2.5 1L19 23l-1-2.5-2.5-1 2.5-1z"/>',
+    bulb: '<path d="M9 18h6M10 22h4M8 14c-1.2-1-2-2.5-2-4a6 6 0 0 1 12 0c0 1.5-.8 3-2 4-.7.6-1 1.1-1 2h-6c0-.9-.3-1.4-1-2z"/>',
+  };
+  return `<svg ${common}>${paths[name] ?? ''}</svg>`;
+};
+
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[char]);
+
+function pencilSvg(label = '') {
+  return `<svg class="pencil-illustration" viewBox="0 0 56 112" role="img" aria-label="${escapeHtml(label || '一支铅笔')}">
+    <path d="M17 14a11 11 0 0 1 22 0v70H17z" fill="#f2bd66" stroke="#342d2b" stroke-width="3"/>
+    <path d="M17 23h22M17 72h22" stroke="#342d2b" stroke-width="2"/>
+    <path d="M17 84h22l-11 20z" fill="#f4dfb7" stroke="#342d2b" stroke-width="3"/>
+    <path d="m25 99 3 7 3-7" fill="#342d2b"/>
+    <path d="M17 11c0-5 5-9 11-9s11 4 11 9" fill="#e98372" stroke="#342d2b" stroke-width="3"/>
+  </svg>`;
+}
+
+function renderHeader() {
+  return `<header class="site-header">
+    <a class="brand" href="#home" data-action="home" aria-label="慢慢学首页"><span class="brand-mark">${icon('book', 21)}</span><span>慢慢<span class="brand-accent">学</span></span></a>
+    <div class="header-meta"><span class="grade-pill">三年级</span><span class="header-divider"></span><span>应用题小课堂</span></div>
+    <a class="header-help" href="#course" data-action="catalogue">课程目录 <span aria-hidden="true">↗</span></a>
+  </header>`;
+}
+
+function renderHome() {
+  return `${renderHeader()}<main class="home-page">
+    <section class="home-hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> 小学三年级 · 数量关系课</p>
+        <h1>把应用题，<br><em>一步一步</em>看懂。</h1>
+        <p class="hero-description">先找到题目里的数量关系，再用图和算式慢慢解开。每一步都看得见，也想得明白。</p>
+        <button class="primary-button hero-button" data-action="start">开始今天的学习 ${icon('arrow', 19)}</button>
+        <div class="hero-footnote"><span class="tiny-spark">${icon('spark', 15)}</span> 今天只学会一个方法，也很棒</div>
+      </div>
+      <div class="hero-art" aria-label="归一问题学习路线图">
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+        <div class="art-paper-note note-left"><span>先求</span><b>一份</b></div>
+        <div class="art-paper-note note-right"><span>再求</span><b>几份</b></div>
+        <div class="art-main-card"><div class="art-pencil-row">${Array.from({ length: 3 }, () => pencilSvg()).join('')}</div><div class="art-card-line"></div><div class="art-card-bottom"><span>3 支</span><b>18 元</b></div></div>
+        <div class="art-sticker">先看懂<br>再列式</div>
+        <div class="art-scribble">18 ÷ 3 → 6</div>
+      </div>
+    </section>
+
+    <section class="learning-path" id="course">
+      <div class="section-heading"><div><p class="eyebrow">STEP BY STEP</p><h2>选一个专题，慢慢学会</h2></div><span class="lesson-length">${topics.length} 个专题 · ${topics.reduce((n,t)=>n+t.lessons.length,0)} 道精讲例题</span></div>
+      <div class="topic-card-grid">${topics.map((topic,index)=>`<button class="topic-card topic-${topic.id}" data-action="select-topic" data-topic-id="${topic.id}"><span class="topic-card-kicker">专题 0${index+1} <i>${topic.lessons.length}道精讲</i></span><span class="topic-card-art" aria-hidden="true">${topic.id === 'ratio' ? '<span class="mini-ratio"><i>1份</i><span><b>1份</b><b>1份</b><b>1份</b></span></span>' : topic.id === 'unitary' ? '<span class="mini-pencil">✎</span><span class="mini-blocks"><i>1份</i><b>→</b><i>几份</i></span>' : '<span class="mini-candy"><svg viewBox="0 0 76 60"><path d="m21 23-16-11v36l16-11m34-14 16-11v36L55 37"/><rect x="19" y="13" width="38" height="34" rx="12"/><path d="m31 16 13 28" fill="none" stroke="#eef8eb" stroke-width="6"/></svg></span><span class="mini-balance"><i>剩 +</i><b>⇄</b><i>缺 −</i></span>'}</span><strong>${topic.title}</strong><span class="topic-card-subtitle">${topic.subtitle}</span><span class="topic-card-description">${topic.description}</span>${topic.sections ? `<span class="topic-card-chapters">${topic.sections.map(s=>`<i>${s.title}</i>`).join('')}</span>` : ''}<span class="topic-card-footer">母题入门 · 逐层变式<span>进入专题 ${icon('arrow',16)}</span></span></button>`).join('')}</div>
+      <div class="path-steps"><span class="path-step is-done"><i>01</i>看懂题意</span><span class="path-line"></span><span class="path-step"><i>02</i>求出一份</span><span class="path-line"></span><span class="path-step"><i>03</i>求出几份</span><span class="path-line"></span><span class="path-step"><i>04</i>逐层深入</span></div>
+    </section>
+    <footer class="home-footer"><span>慢慢来，每一步都算数。</span><span>为好奇的小小解题家准备 ✳</span></footer>
+  </main>`;
+}
+
+
+export { renderHome, renderHeader, icon, escapeHtml };
