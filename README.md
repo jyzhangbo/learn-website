@@ -1,6 +1,6 @@
 # 慢慢学 · 小学应用题
 
-在线体验：[慢慢学 · 小学应用题](https://learn-website-nu.vercel.app/)
+在线体验：[慢慢学 · 小学应用题](https://learn-website.zh-cn.edgeone.cool/)
 
 当前有归一、盈亏、差倍三个专题，共22道例题、114个分步讲解。网站使用HTML、CSS与JavaScript模块，没有运行依赖。使用者通过选题、上一步、下一步观看讲解，不需要填写答题表单。
 
