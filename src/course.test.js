@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lessons, courseSections } from './course.js';
+import { surplusSections } from './surplus.js';
 import { renderApp, createInitialState, transition } from './app.js';
 
 test('按单归一、双归一、综合、奥数四章组织七道参考结构的例题', () => {
@@ -52,12 +53,17 @@ test('奥数题按同配比小组计算，不假定两种工人效率相同', ()
   assert.equal(14 - (4 + remaining / 10), challenge.answer);
 });
 
-test('目录呈现分章与乘除分支，盈亏目录不混入归一分章', () => {
+test('课程树呈现所有分章与乘除分支，盈亏节点只包含盈亏章节', () => {
   const unitary = renderApp(transition(createInitialState(), {type: 'start'}));
   for (const section of courseSections) assert.ok(unitary.includes(section.title));
   assert.ok(unitary.includes('乘法求总量') && unitary.includes('除法求份数'));
   const surplus = renderApp(transition(createInitialState(), {type:'select-topic', topicId:'surplus'}));
-  assert.ok(!surplus.includes('奥数挑战'));
+  const surplusNode = surplus.match(/<section class="catalogue-topic is-current">([\s\S]*?)<\/section>/)?.[1] ?? '';
+  assert.ok(surplusNode);
+  for (const section of surplusSections) assert.ok(surplusNode.includes(section.title));
+  for (const section of courseSections.filter(section => !surplusSections.some(surplusSection => surplusSection.title === section.title))) {
+    assert.ok(!surplusNode.includes(section.title));
+  }
 });
 
 test('二维图示的一格和总量吻合，工作进度不会超出总工作量', () => {

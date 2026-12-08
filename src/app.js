@@ -5,18 +5,58 @@ import { renderRatio } from './ratio-diagram.js';
 import { renderHome, renderHeader, icon, escapeHtml as esc } from './home.js';
 
 const clamp = (value, max) => Math.max(0, Math.min(max, Number.isFinite(Number(value)) ? Math.trunc(Number(value)) : 0));
+const sectionKey = (topicId, sectionId) => `${topicId}:${sectionId}`;
+function createStateForTopic(topicId = 'unitary') {
+  const topic = getTopic(topicId);
+  const firstSection = topic.lessons[0]?.sectionId;
+  return {
+    view: 'home', topicId: topic.id, lessonIndex: 0, stepIndex: 0, replayKey: 0,
+    paused: false, menuOpen: false, expandedTopicIds: [topic.id],
+    expandedSectionIds: firstSection ? [sectionKey(topic.id, firstSection)] : [],
+  };
+}
 export function createInitialState() {
-  return { view: 'home', topicId: 'unitary', lessonIndex: 0, stepIndex: 0, replayKey: 0, paused: false, menuOpen: false };
+  return createStateForTopic();
 }
 export function transition(state, action) {
-  const lessons = getTopic(state.topicId).lessons;
+  const topic = getTopic(state.topicId);
+  const lessons = topic.lessons;
   const lastStep = lessons[state.lessonIndex].steps.length - 1;
   switch (action.type) {
     case 'home': return createInitialState();
-    case 'start': return { ...createInitialState(), view: 'lesson', topicId: getTopic(action.topicId).id };
-    case 'select-topic': return { ...createInitialState(), view: 'lesson', topicId: getTopic(action.topicId).id };
-    case 'select-lesson': return { ...state, view: 'lesson', lessonIndex: clamp(action.index, lessons.length - 1), stepIndex: 0, paused: false, menuOpen: false };
-    case 'next-lesson': return { ...state, lessonIndex: clamp(state.lessonIndex + 1, lessons.length - 1), stepIndex: 0, paused: false };
+    case 'start': return { ...createStateForTopic(action.topicId), view: 'lesson' };
+    case 'select-topic': return { ...createStateForTopic(action.topicId), view: 'lesson' };
+    case 'toggle-topic': {
+      const expandedTopicIds = state.expandedTopicIds ?? ['unitary'];
+      return { ...state, expandedTopicIds: expandedTopicIds.includes(action.topicId) ? expandedTopicIds.filter(id => id !== action.topicId) : [...expandedTopicIds, action.topicId] };
+    }
+    case 'toggle-section': {
+      const key = sectionKey(action.topicId, action.sectionId);
+      const expandedSectionIds = state.expandedSectionIds ?? [];
+      return { ...state, expandedSectionIds: expandedSectionIds.includes(key) ? expandedSectionIds.filter(id => id !== key) : [...expandedSectionIds, key] };
+    }
+    case 'select-lesson': {
+      const selectedTopic = getTopic(action.topicId ?? state.topicId);
+      const lessonIndex = clamp(action.index, selectedTopic.lessons.length - 1);
+      const sectionId = selectedTopic.lessons[lessonIndex]?.sectionId;
+      const expandedTopicIds = state.expandedTopicIds ?? [];
+      const expandedSectionIds = state.expandedSectionIds ?? [];
+      return {
+        ...state, view: 'lesson', topicId: selectedTopic.id, lessonIndex, stepIndex: 0,
+        paused: false, menuOpen: false,
+        expandedTopicIds: expandedTopicIds.includes(selectedTopic.id) ? expandedTopicIds : [...expandedTopicIds, selectedTopic.id],
+        expandedSectionIds: sectionId && !expandedSectionIds.includes(sectionKey(selectedTopic.id, sectionId)) ? [...expandedSectionIds, sectionKey(selectedTopic.id, sectionId)] : expandedSectionIds,
+      };
+    }
+    case 'next-lesson': {
+      const lessonIndex = clamp(state.lessonIndex + 1, lessons.length - 1);
+      const sectionId = lessons[lessonIndex]?.sectionId;
+      const expandedSectionIds = state.expandedSectionIds ?? [];
+      return {
+        ...state, lessonIndex, stepIndex: 0, paused: false,
+        expandedSectionIds: sectionId && !expandedSectionIds.includes(sectionKey(topic.id, sectionId)) ? [...expandedSectionIds, sectionKey(topic.id, sectionId)] : expandedSectionIds,
+      };
+    }
     case 'previous': return { ...state, stepIndex: clamp(state.stepIndex - 1, lastStep), paused: false };
     case 'next': return { ...state, stepIndex: clamp(state.stepIndex + 1, lastStep), paused: false };
     case 'step': return { ...state, stepIndex: clamp(action.index, lastStep), paused: false };
@@ -36,11 +76,19 @@ export function renderDiagram(diagram, paused = false) {
 }
 
 function renderCatalogue(state) {
-  const topic = getTopic(state.topicId);
-  const lessons = topic.lessons;
-  const item = (lesson,index) => `<button data-action="select-lesson" data-index="${index}" class="lesson-list-item ${index === state.lessonIndex ? 'is-active' : ''}" ${index === state.lessonIndex ? 'aria-current="page"' : ''}><span class="list-number">${String(index+1).padStart(2,'0')}</span><span class="list-copy"><small>${esc(lesson.level)}</small><b>${esc(lesson.title)}</b><span>${esc(lesson.subtitle)}</span></span><span class="list-active-dot">${index === state.lessonIndex ? '●' : '›'}</span></button>`;
-  const list = topic.sections ? topic.sections.map((section,si)=>`<section class="catalogue-section"><h3><span>${String(si+1).padStart(2,'0')} ${esc(section.title)}</span><i>${lessons.filter(l=>l.sectionId === section.id).length}题</i></h3><div class="lesson-list">${lessons.map((lesson,index)=>lesson.sectionId === section.id ? item(lesson,index) : '').join('')}</div></section>`).join('') : `<div class="lesson-list">${lessons.map(item).join('')}</div>`;
-  return `<aside class="topic-sidebar ${state.menuOpen ? 'is-open' : ''}" aria-label="题目列表"><div class="sidebar-top"><span class="sidebar-icon">${icon('book',21)}</span><div><span class="mini-label">小学三年级</span><h2>${esc(topic.title)}</h2></div></div><p class="sidebar-intro">${esc(topic.pathLabel ?? '从一道母题，走向不同变式。')}</p><nav class="topic-switcher" aria-label="切换专题">${topics.map(t=>`<button data-action="select-topic" data-topic-id="${t.id}" aria-pressed="${t.id === topic.id}" class="${t.id === topic.id ? 'is-selected' : ''}">${esc(t.title)}</button>`).join('')}</nav><div class="catalogue-heading"><span>题目列表</span><span>共 ${lessons.length} 题</span></div><nav class="sectioned-lesson-list" aria-label="专题例题">${list}</nav><div class="sidebar-bottom">${icon('spark',18)}<p>每题都有完整讲解<br><b>基础逐层走，挑战可选学。</b></p></div></aside>`;
+  const totalLessons = topics.reduce((total, topic) => total + topic.lessons.length, 0);
+  const topicTree = topics.map(topic => {
+    const topicExpanded = state.expandedTopicIds?.includes(topic.id) ?? topic.id === state.topicId;
+    const sections = topic.sections ?? [{ id: 'all', title: '全部例题' }];
+    const sectionTree = sections.map((section, sectionIndex) => {
+      const lessons = topic.lessons.map((lesson, index) => ({ lesson, index })).filter(({ lesson }) => (lesson.sectionId ?? 'all') === section.id);
+      const key = sectionKey(topic.id, section.id);
+      const expanded = state.expandedSectionIds?.includes(key) ?? (topic.id === state.topicId && lessons.some(({ index }) => index === state.lessonIndex));
+      return `<div class="catalogue-section"><button class="catalogue-section-toggle ${expanded ? 'is-expanded' : ''}" data-action="toggle-section" data-topic-id="${topic.id}" data-section-id="${esc(section.id)}" aria-expanded="${expanded}" aria-controls="section-${topic.id}-${esc(section.id)}"><span class="tree-branch-mark" aria-hidden="true">${icon('chevron', 13)}</span><span class="catalogue-section-name">${esc(section.title)}</span><span class="tree-count">${lessons.length}</span></button><div class="lesson-list" id="section-${topic.id}-${esc(section.id)}" ${expanded ? '' : 'hidden'}>${lessons.map(({ lesson, index }) => `<button data-action="select-lesson" data-topic-id="${topic.id}" data-index="${index}" class="lesson-list-item ${topic.id === state.topicId && index === state.lessonIndex ? 'is-active' : ''}" ${topic.id === state.topicId && index === state.lessonIndex ? 'aria-current="page"' : ''}><span class="list-number">${String(index + 1).padStart(2, '0')}</span><span class="list-copy"><b>${esc(lesson.title)}</b><span>${esc(lesson.subtitle)}</span></span></button>`).join('')}</div></div>`;
+    }).join('');
+    return `<section class="catalogue-topic ${topic.id === state.topicId ? 'is-current' : ''}"><button class="catalogue-topic-toggle ${topicExpanded ? 'is-expanded' : ''}" data-action="toggle-topic" data-topic-id="${topic.id}" aria-expanded="${topicExpanded}" aria-controls="topic-${topic.id}"><span class="tree-branch-mark" aria-hidden="true">${icon('chevron', 15)}</span><span class="catalogue-topic-name">${esc(topic.title)}</span><span class="tree-count">${topic.lessons.length} 题</span></button><div class="catalogue-topic-children" id="topic-${topic.id}" ${topicExpanded ? '' : 'hidden'}>${sectionTree}</div></section>`;
+  }).join('');
+  return `<aside class="topic-sidebar ${state.menuOpen ? 'is-open' : ''}" aria-label="课程导航"><div class="sidebar-top"><span class="sidebar-icon">${icon('book',21)}</span><div><span class="mini-label">小学三年级</span><h2>课程目录</h2></div></div><p class="sidebar-intro">专题 · 章节 · 例题，按层级展开</p><div class="catalogue-heading"><span>全部专题</span><span>${totalLessons} 道例题</span></div><nav class="topic-tree" aria-label="课程目录">${topicTree}</nav><div class="sidebar-bottom">${icon('spark',18)}<p>每题都有完整讲解<br><b>基础逐层走，挑战可选学。</b></p></div></aside>`;
 }
 
 function renderLesson(state) {
@@ -87,9 +135,9 @@ if (root) {
       return;
     }
     const oldState = state;
-    state = transition(state, { type, index: control.dataset.index, topicId: control.dataset.topicId });
+    state = transition(state, { type, index: control.dataset.index, topicId: control.dataset.topicId, sectionId: control.dataset.sectionId });
     render();
-    const focusTarget = root.querySelector(`[data-action="${type}"]${control.dataset.topicId !== undefined ? `[data-topic-id="${control.dataset.topicId}"]` : control.dataset.index !== undefined ? `[data-index="${control.dataset.index}"]` : ''}:not(:disabled)`);
+    const focusTarget = root.querySelector(`[data-action="${type}"]${control.dataset.topicId !== undefined ? `[data-topic-id="${control.dataset.topicId}"]` : ''}${control.dataset.sectionId !== undefined ? `[data-section-id="${control.dataset.sectionId}"]` : control.dataset.index !== undefined ? `[data-index="${control.dataset.index}"]` : ''}:not(:disabled)`);
     if (focusTarget) focusTarget.focus({ preventScroll: true });
     else root.querySelector('#current-step-title')?.focus({ preventScroll: true });
     if (oldState.view !== state.view || oldState.lessonIndex !== state.lessonIndex || oldState.topicId !== state.topicId) {

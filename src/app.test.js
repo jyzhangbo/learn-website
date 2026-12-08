@@ -2,6 +2,47 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInitialState, transition, renderApp } from './app.js';
 import { lessons } from './course.js';
+import { topics } from './topics.js';
+
+test('catalogue renders every topic as a collapsible hierarchy with section and lesson counts', () => {
+  const state = transition(createInitialState(), { type: 'start' });
+  const html = renderApp(state);
+  assert.ok(html.includes('aria-label="课程目录"'));
+  for (const topic of topics) {
+    assert.ok(html.includes(`data-topic-id="${topic.id}"`));
+    assert.ok(html.includes(topic.title));
+    assert.ok(html.includes(`${topic.lessons.length} 题`));
+    for (const section of topic.sections) assert.ok(html.includes(section.title));
+  }
+  assert.ok(html.includes('data-action="toggle-topic"'));
+  assert.ok(html.includes('data-action="toggle-section"'));
+  assert.ok(html.includes('data-action="select-lesson"'));
+  assert.ok(html.includes('aria-expanded="true"'));
+});
+
+test('catalogue branch controls toggle independently and selecting a leaf opens its parent branch', () => {
+  let state = createInitialState();
+  assert.ok(state.expandedTopicIds.includes('unitary'));
+  assert.ok(state.expandedSectionIds.includes('unitary:single'));
+
+  state = transition(state, { type: 'toggle-topic', topicId: 'ratio' });
+  assert.ok(state.expandedTopicIds.includes('ratio'));
+  state = transition(state, { type: 'toggle-section', topicId: 'ratio', sectionId: 'exact-ratio' });
+  assert.ok(state.expandedSectionIds.includes('ratio:exact-ratio'));
+  state = transition(state, { type: 'select-lesson', topicId: 'ratio', index: 0 });
+  assert.equal(state.topicId, 'ratio');
+  assert.equal(state.lessonIndex, 0);
+  assert.ok(state.expandedTopicIds.includes('ratio'));
+  assert.ok(state.expandedSectionIds.includes('ratio:exact-ratio'));
+});
+
+test('next lesson opens its newly reached section in the catalogue', () => {
+  let state = transition(createInitialState(), { type: 'start' });
+  state = transition(state, { type: 'select-lesson', index: 4 });
+  state = transition(state, { type: 'next-lesson' });
+  assert.equal(state.lessonIndex, 5);
+  assert.ok(state.expandedSectionIds.includes('unitary:synthesis'));
+});
 
 test('switching lessons resets steps; navigation clamps to the active lesson', () => {
   let state = transition(createInitialState(), { type: 'start' });

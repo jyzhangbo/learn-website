@@ -1,6 +1,6 @@
 # 慢慢学 · 小学应用题
 
-在线体验：[慢慢学 · 小学应用题](https://learn-website-jyzhangbo-d8gal3tch45455335.webapps.tcloudbase.com)
+在线体验：[慢慢学 · 小学应用题](https://www.axxiu.cn/project/fs78PmAQ/)
 
 当前有归一、盈亏、差倍、和倍四个专题，共28道例题、141个分步讲解。网站使用HTML、CSS与JavaScript模块，没有运行依赖。使用者通过选题、上一步、下一步观看讲解，不需要填写答题表单。
 

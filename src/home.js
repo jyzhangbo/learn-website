@@ -3,6 +3,7 @@ const icon = (name, size = 20) => {
   const common = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
   const paths = {
     book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h7"/>',
+    chevron: '<path d="m9 18 6-6-6-6"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     back: '<path d="m15 18-6-6 6-6M9 12h10"/>',
     replay: '<path d="M4 11a8 8 0 1 1 2.3 5.7M4 4v7h7"/>',
