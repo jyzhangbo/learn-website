@@ -56,7 +56,7 @@ test('盈亏以基本、同向、隐藏、综合、挑战五章循序渐进', ()
 });
 
 test('三个专题可独立切换，重播保留题目并从第一步开始', () => {
-  assert.deepEqual(topics.map(t=>t.id),['unitary','surplus','ratio']);
+  assert.deepEqual(topics.map(t=>t.id),['unitary','surplus','ratio','sum-multiple']);
   for(const topic of topics) {
     let state=transition(createInitialState(),{type:'select-topic',topicId:topic.id});
     state=transition(state,{type:'select-lesson',index:999});
@@ -67,7 +67,7 @@ test('三个专题可独立切换，重播保留题目并从第一步开始', ()
     assert.equal(replayed.stepIndex,0);
   }
   const home=renderApp(createInitialState());
-  assert.ok(home.includes('差倍问题') && home.includes('3 个专题'));
+  assert.ok(home.includes('差倍问题') && home.includes('和倍问题') && home.includes('4 个专题'));
 });
 
 test('重叠面积同减保留差，人数变化的盈亏先扣新增需求', () => {
