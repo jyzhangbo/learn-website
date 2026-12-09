@@ -496,3 +496,153 @@ body { color: var(--ink); font-size: 16px; line-height: 1.65; background: var(--
 @media (max-width: 1120px) { .warehouse-shell { grid-template-columns: 190px minmax(320px,1fr) 260px; gap: 11px; width: calc(100% - 28px); }.warehouse-course-nav { padding-inline: 9px; }.warehouse-explainer { padding: 10px; }.warehouse-diagram-stage { padding-inline: 12px; }.warehouse-flow-diagram { gap: 5px; }.warehouse-node { min-width: 79px; padding-inline: 7px; }.warehouse-node-stack .warehouse-node { min-width: 76px; }.warehouse-connector { font-size: 14px; } }
 @media (max-width: 820px) { .warehouse-shell { grid-template-columns: 185px minmax(0,1fr); width: calc(100% - 24px); }.warehouse-course-nav { position: static; grid-column: 1; grid-row: 1 / span 2; max-height: none; }.warehouse-center { grid-column: 2; }.warehouse-explainer { position: static; grid-column: 2; max-height: none; }.warehouse-explanation-card { min-height: 0; }.warehouse-step-navigation { margin-top: 15px; }.warehouse-diagram-card { min-height: 350px; }.warehouse-diagram-stage { min-height: 280px; }.warehouse-flow-diagram { flex-wrap: wrap; }.warehouse-flow-diagram > .warehouse-connector:nth-of-type(2) { display: none; } }
 @media (max-width: 600px) { .warehouse-shell { display: flex; flex-direction: column; width: calc(100% - 22px); padding-top: 9px; gap: 10px; }.warehouse-course-nav { position: static; width: 100%; padding: 10px; max-height: none; }.warehouse-nav-intro,.warehouse-nav-foot { display: none; }.warehouse-nav-title { display: inline-flex; vertical-align: middle; }.warehouse-nav-title h2 { font-size: 13px; }.warehouse-nav-title small { font-size: 7px; }.warehouse-nav-mark { width: 31px; height: 31px; }.warehouse-nav-count { display: none; }.warehouse-course-nav nav { display: flex; gap: 5px; overflow-x: auto; margin-top: 9px; }.warehouse-course-section { flex: 0 0 auto; margin: 0; }.warehouse-course-heading { width: auto; padding: 7px 8px; border: 1px solid #e6e0d7; background: #fffefa; font-size: 8px; }.warehouse-course-heading small { margin-left: 5px; }.warehouse-course-lessons { position: absolute; z-index: 4; display: grid; max-height: 250px; overflow: auto; padding: 5px; border: 1px solid #e3ddd3; border-radius: 9px; background: #fffefa; box-shadow: 0 8px 20px #473b301a; }.warehouse-center,.warehouse-explainer { width: 100%; }.warehouse-breadcrumb { min-height: 21px; font-size: 8px; }.warehouse-lesson-heading { padding-bottom: 10px; }.warehouse-lesson-heading h1 { font-size: 22px; }.warehouse-lesson-heading > div > p:last-child { max-width: 270px; font-size: 9px; }.warehouse-lesson-count { font-size: 8px; padding: 5px 7px; }.warehouse-diagram-card { min-height: 330px; }.warehouse-diagram-stage { min-height: 270px; padding: 20px 9px; }.warehouse-flow-diagram { gap: 4px; }.warehouse-node { min-width: 72px; padding: 9px 6px; }.warehouse-node b { font-size: 9px; }.warehouse-node span { font-size: 7px; }.diagram-group > small { font-size: 7px; }.warehouse-node-stack { gap: 5px; }.warehouse-node-stack .warehouse-node { min-width: 66px; padding: 8px 5px; }.warehouse-connector { font-size: 12px; }.node-process { min-width: 84px; }.warehouse-step-item span { font-size: 7px; }.warehouse-explainer { position: static; max-height: none; }.warehouse-explanation-card h2 { margin-top: 8px; font-size: 14px; }.warehouse-explanation-copy { font-size: 10px; }.warehouse-example-note { margin-top: 9px; padding: 9px; }.warehouse-learning-card { display: none; }.warehouse-home-link { margin-top: 5px; }.warehouse-compare-diagram { gap: 5px; }.workload-card { padding: 10px 5px; }.workload-card .warehouse-node { min-width: 0; width: 100%; }.workload-bridge { font-size: 6px; }.layer-diagram { grid-template-columns: minmax(60px,.8fr) 1.4fr minmax(60px,.8fr); gap: 5px; }.layer-source,.layer-output { padding: 9px 4px; font-size: 8px; }.layer-card { padding: 7px 8px; }.layer-card span { font-size: 7px; }.star-model { transform: scale(.85); }.etl-lane { grid-template-columns: 30px 1fr 12px 1fr 12px 1fr; gap: 4px; }.etl-lane .warehouse-node { padding: 8px 4px; }.etl-lane > i { font-size: 10px; }.processing-lane { grid-template-columns: 48px 1fr 12px 1fr 12px 1fr; gap: 4px; padding: 10px 6px; }.processing-lane > span { font-size: 6px; }.processing-lane > strong,.processing-lane > em { font-size: 7px; }.quality-diagram { gap: 4px; }.quality-node { padding: 10px 5px; }.quality-diagram > i { font-size: 10px; }.quality-status { margin-top: 105px; font-size: 7px; }.java-pipeline { gap: 5px; }.java-node { min-width: 76px; padding: 10px 5px; }.java-node b { font-size: 7px; }.java-pipeline > i { font-size: 10px; } }
+
+/* Match the readable type scale and contrast used by the math classroom. */
+.warehouse-course-nav { color: #303640; }.warehouse-nav-title small,.warehouse-nav-intro,.warehouse-nav-foot { color: #626b75; }.warehouse-nav-title h2 { font-size: 19px; }.warehouse-nav-intro { font-size: 13px; }.warehouse-nav-count { color: #505965; font-size: 12px; }.warehouse-nav-count span { color: #606975; }.warehouse-course-heading { color: #303640; font-size: 13px; }.warehouse-course-heading small { color: #606975; font-size: 11px; }.warehouse-lesson-link { color: #3f4751; font-size: 12px; }.warehouse-lesson-link small { color: #626b75; font-size: 10px; }.warehouse-lesson-link.is-current { color: #354333; }.warehouse-lesson-link.is-current small { color: #56674c; }
+.warehouse-breadcrumb { color: #5e6670; font-size: 12px; }.warehouse-breadcrumb button { color: #5e6670; }.warehouse-breadcrumb i { color: #9298a0; }.warehouse-breadcrumb b { color: #353c46; }.warehouse-lesson-heading .eyebrow { color: #616874; font-size: 11px; }.warehouse-lesson-heading h1 { color: #242a32; font-size: clamp(30px,2.5vw,39px); letter-spacing: -.8px; }.warehouse-lesson-heading > div > p:last-child { color: #4f5863; font-size: 14px; line-height: 1.8; }.warehouse-lesson-count { color: #4f5863; font-size: 11px; }
+.warehouse-diagram-topline { color: #59616c; font-size: 12px; }.warehouse-diagram-topline > span:first-child { color: #353c46; }.warehouse-diagram-legend { color: #505965; font-size: 10px; }.warehouse-node { color: #302d2b; }.warehouse-node b { font-size: 13px; }.warehouse-node span { color: #505965; font-size: 10px; }.warehouse-node small { color: #79684f; font-size: 9px; }.diagram-group > small { color: #60584d; font-size: 10px; }.warehouse-node-stack .warehouse-node { min-width: 98px; }
+.warehouse-track-heading { color: #353c46; font-size: 12px; }.warehouse-track-heading span { color: #59616c; }.warehouse-step-item { color: #4f5863; }.warehouse-step-item span { font-size: 10px; }.warehouse-step-item i { color: #525b65; font-size: 10px; }.warehouse-step-item.is-current { color: #43583a; }
+.warehouse-explanation-topline { color: #505965; font-size: 11px; }.warehouse-explanation-topline b { color: #4b5b40; font-size: 10px; }.warehouse-explanation-card h2 { color: #242a32; font-size: 19px; }.warehouse-explanation-copy { color: #343b45; font-size: 15px; line-height: 1.9; }.warehouse-example-note > span { color: #4e6248; font-size: 10px; }.warehouse-example-note p { color: #424d3b; font-size: 13px; line-height: 1.8; }.warehouse-step-navigation button { color: #424a54; font-size: 12px; }.warehouse-step-navigation .warehouse-next-button { color: #3f5137; }.warehouse-learning-card b { color: #353c46; font-size: 12px; }.warehouse-learning-card p { color: #454d57; font-size: 12px; }.warehouse-learning-card span { color: #5e6670; font-size: 10px; }.warehouse-home-link { color: #4f5863; font-size: 12px; }
+.workload-card > small { color: #4f5863; font-size: 11px; }.workload-bridge { color: #655744; font-size: 10px; }.layer-source small,.layer-source span,.layer-card span { color: #505965; font-size: 10px; }.layer-source b,.layer-output { color: #303640; font-size: 11px; }.layer-card b { font-size: 13px; }.layer-arrow { color: #705f47; font-size: 9px; }.dimension-card { font-size: 11px; }.dimension-card span,.fact-card span { color: #505965; font-size: 9px; }.fact-card b { font-size: 13px; }.fact-card strong { font-size: 10px; }.star-caption,.processing-output,.java-caption { color: #505965; font-size: 10px; }.etl-lane > small { font-size: 11px; }.processing-lane > b { font-size: 12px; }.processing-lane > span { color: #505965; font-size: 10px; }.processing-lane > strong,.processing-lane > em { font-size: 10px; }.quality-node b { font-size: 11px; }.quality-node span { color: #505965; font-size: 9px; }.quality-status { font-size: 10px; }.java-node b { font-size: 11px; }.java-node span { color: #505965; font-size: 9px; }
+@media (max-width: 600px) { .warehouse-nav-title small { font-size: 9px; }.warehouse-nav-title h2 { font-size: 15px; }.warehouse-course-heading { font-size: 10px; }.warehouse-course-heading small { font-size: 9px; }.warehouse-lesson-link { font-size: 12px; }.warehouse-lesson-link small { font-size: 10px; }.warehouse-breadcrumb { font-size: 10px; }.warehouse-lesson-heading .eyebrow { font-size: 9px; }.warehouse-lesson-heading h1 { font-size: 25px; }.warehouse-lesson-heading > div > p:last-child { font-size: 12px; }.warehouse-lesson-count { font-size: 10px; }.warehouse-diagram-topline { font-size: 10px; }.warehouse-diagram-legend { font-size: 9px; }.warehouse-node b { font-size: 10px; }.warehouse-node span { font-size: 8px; }.warehouse-node small { font-size: 8px; }.diagram-group > small { font-size: 8px; }.warehouse-node-stack .warehouse-node { min-width: 72px; }.warehouse-step-item span { font-size: 8px; }.warehouse-explanation-card h2 { font-size: 16px; }.warehouse-explanation-copy { font-size: 13px; }.warehouse-example-note > span { font-size: 9px; }.warehouse-example-note p { font-size: 11px; }.warehouse-step-navigation button { font-size: 11px; }.warehouse-home-link { font-size: 11px; }.layer-source small,.layer-source span,.layer-card span { font-size: 8px; }.layer-source b,.layer-output { font-size: 9px; }.layer-card b { font-size: 10px; }.layer-arrow { font-size: 8px; }.dimension-card { font-size: 9px; }.fact-card b { font-size: 10px; }.processing-lane > b { font-size: 9px; }.processing-lane > span { font-size: 8px; }.processing-lane > strong,.processing-lane > em { font-size: 8px; }.quality-node b { font-size: 9px; }.quality-node span { font-size: 8px; }.quality-status { font-size: 8px; }.java-node b { font-size: 9px; }.java-node span { font-size: 8px; } }
+
+/* Full-width classroom layout with the same strong type scale as the math lessons. */
+.warehouse-shell {
+  width: calc(100% - 32px);
+  max-width: none;
+  min-height: calc(100dvh - 76px);
+  padding: 12px 0 14px;
+  grid-template-columns: minmax(240px,16vw) minmax(0,1fr) minmax(370px,24vw);
+  gap: 14px;
+  align-items: stretch;
+}
+.warehouse-course-nav,.warehouse-explainer {
+  top: 88px;
+  height: calc(100dvh - 100px);
+  max-height: none;
+  border-radius: 12px;
+}
+.warehouse-course-nav { padding: 21px 15px 15px; background: #f1eee6; }
+.warehouse-nav-mark { width: 42px; height: 42px; font-size: 14px; }
+.warehouse-nav-title { gap: 12px; }
+.warehouse-nav-title h2 { font-size: 20px; }
+.warehouse-nav-title small { color: #565f69; font-size: 10px; }
+.warehouse-nav-intro { margin: 13px 1px 19px; color: #59616c; font-size: 13px; }
+.warehouse-nav-count { padding-block: 10px; color: #414954; font-size: 13px; }
+.warehouse-course-section { margin-top: 8px; }
+.warehouse-course-heading { min-height: 39px; padding-inline: 9px; color: #303640; font-size: 14px; }
+.warehouse-course-heading small { color: #59616c; font-size: 11px; }
+.warehouse-course-lessons { gap: 4px; padding-left: 10px; }
+.warehouse-lesson-link { min-height: 38px; padding-inline: 10px; color: #3f4751; font-size: 13px; }
+.warehouse-lesson-link small { color: #59616c; font-size: 11px; }
+.warehouse-nav-foot { color: #565f69; font-size: 11px; }
+.warehouse-center { display: flex; flex-direction: column; height: calc(100dvh - 104px); min-height: 680px; }
+.warehouse-breadcrumb { min-height: 28px; color: #5e6670; font-size: 12px; }
+.warehouse-lesson-heading { padding: 6px 3px 14px; }
+.warehouse-lesson-heading .eyebrow { color: #59616c; font-size: 11px; }
+.warehouse-lesson-heading h1 { color: #242a32; font-size: clamp(34px,2.8vw,46px); font-weight: 800; letter-spacing: -1.2px; }
+.warehouse-lesson-heading > div > p:last-child { max-width: 760px; color: #424a54; font-size: 15px; line-height: 1.8; }
+.warehouse-lesson-count { color: #424a54; font-size: 12px; }
+.warehouse-diagram-card { flex: 1 1 auto; min-height: 0; }
+.warehouse-diagram-stage { min-height: 0; padding: clamp(25px,4vh,48px) clamp(22px,3vw,48px); background-size: 28px 28px; }
+.warehouse-diagram-topline { padding: 14px 16px 0; color: #434b55; font-size: 12px; }
+.warehouse-diagram-topline > span:first-child { color: #303640; }
+.warehouse-diagram-legend { padding: 0 16px 14px; color: #4f5863; font-size: 10px; }
+.warehouse-node { min-width: 112px; padding: 16px 13px; border-radius: 13px; color: #302d2b; }
+.warehouse-node b { font-size: 14px; font-weight: 750; }
+.warehouse-node span { color: #4f5863; font-size: 11px; }
+.warehouse-node small { color: #6e5a3e; font-size: 10px; }
+.diagram-group > small { color: #4f5863; font-size: 11px; }
+.warehouse-node-stack { gap: 9px; }
+.warehouse-node-stack .warehouse-node { min-width: 112px; padding: 13px 10px; }
+.warehouse-connector { font-size: 24px; }
+.warehouse-step-track { flex: 0 0 auto; margin-top: 12px; padding: 14px 16px 13px; }
+.warehouse-track-heading { color: #303640; font-size: 13px; }
+.warehouse-track-heading span { color: #4f5863; }
+.warehouse-step-items { margin-top: 13px; }
+.warehouse-step-item span { color: #4f5863; font-size: 10px; }
+.warehouse-step-item.is-current span { color: #354333; }
+.warehouse-step-item i { width: 24px; height: 24px; font-size: 10px; }
+.warehouse-step-item:not(:last-child):after { top: 11px; }
+.warehouse-explainer { padding: 19px; background: #fbf9f4; }
+.warehouse-explanation-card { height: 100%; min-height: 0; }
+.warehouse-explanation-topline { color: #424a54; font-size: 12px; }
+.warehouse-explanation-topline b { padding: 5px 10px; font-size: 11px; }
+.warehouse-explanation-card h2 { margin: 17px 0 11px; color: #242a32; font-size: 23px; font-weight: 800; line-height: 1.45; }
+.warehouse-explanation-copy { color: #303640; font-size: 16px; font-weight: 500; line-height: 1.9; }
+.warehouse-example-note { margin-top: 19px; padding: 15px; border-color: #efc5b7; background: #fae7df; }
+.warehouse-example-note > span { color: #a84f3e; font-size: 11px; font-weight: 800; }
+.warehouse-example-note p { color: #493832; font-size: 14px; line-height: 1.8; }
+.warehouse-step-navigation { padding-top: 21px; }
+.warehouse-step-navigation button { min-height: 42px; padding-inline: 13px; color: #3f4751; font-size: 13px; font-weight: 650; }
+.warehouse-step-navigation .warehouse-next-button { border-color: #c65f4c; background: var(--coral); color: #fffefa; box-shadow: 0 5px 13px #d9705d2b; }
+.warehouse-step-navigation .warehouse-next-button:hover:not(:disabled) { background: #c9604e; }
+.warehouse-learning-card { margin-top: 16px; padding: 15px; }
+.warehouse-learning-card b { color: #303640; font-size: 13px; }
+.warehouse-learning-card p { color: #424a54; font-size: 13px; line-height: 1.8; }
+.warehouse-learning-card span { color: #59616c; font-size: 11px; }
+.warehouse-home-link { margin-top: 12px; color: #4f5863; font-size: 13px; }
+.warehouse-compare-diagram { max-width: 780px; gap: clamp(16px,2vw,32px); }
+.workload-card { gap: 14px; padding: 21px 17px; }
+.workload-card > small { color: #424a54; font-size: 12px; }
+.workload-card .warehouse-node { min-width: 140px; }
+.workload-bridge { color: #5b5143; font-size: 11px; }
+.layer-diagram { max-width: 760px; gap: 20px; }
+.layer-source,.layer-output { padding: 17px 12px; }
+.layer-source b,.layer-output { color: #303640; font-size: 12px; }
+.layer-source small,.layer-source span,.layer-card span { color: #4f5863; font-size: 10px; }
+.layer-card { padding: 12px 16px; }
+.layer-card b,.fact-card b { font-size: 14px; }
+.layer-card span { font-size: 10px; }
+.layer-arrow { color: #61533f; font-size: 9px; }
+.star-model { transform: scale(1.12); }
+.dimension-card { font-size: 12px; }
+.dimension-card span,.fact-card span { color: #4f5863; font-size: 9px; }
+.fact-card strong { font-size: 11px; }
+.star-caption,.processing-output,.java-caption { color: #424a54; font-size: 11px; }
+.etl-diagram { max-width: 760px; gap: 28px; }
+.etl-lane .warehouse-node { padding: 15px 10px; }
+.etl-lane > small,.processing-lane > b { font-size: 12px; }
+.processing-diagram { max-width: 760px; gap: 22px; }
+.processing-lane { padding: 20px 16px; gap: 12px; }
+.processing-lane > span { color: #4f5863; font-size: 10px; }
+.processing-lane > strong,.processing-lane > em { font-size: 10px; }
+.quality-diagram { max-width: 760px; gap: 18px; }
+.quality-node { padding: 20px 14px; }
+.quality-node b,.java-node b { font-size: 12px; }
+.quality-node span,.java-node span { color: #4f5863; font-size: 10px; }
+.quality-status { font-size: 11px; }
+.java-pipeline { max-width: 780px; gap: 15px; }
+.java-node { min-width: 130px; padding: 19px 14px; }
+.java-caption { flex-basis: 100%; }
+
+@media (max-width: 1120px) {
+  .warehouse-shell { width: calc(100% - 24px); grid-template-columns: 200px minmax(0,1fr); gap: 12px; }
+  .warehouse-course-nav { grid-column: 1; grid-row: 1 / span 2; padding: 15px 10px; }
+  .warehouse-center { grid-column: 2; height: auto; min-height: 720px; }
+  .warehouse-explainer { position: static; grid-column: 2; height: auto; min-height: 0; }
+  .warehouse-explanation-card { height: auto; }
+  .warehouse-step-navigation { margin-top: 17px; }
+  .warehouse-diagram-card { flex: 1 1 auto; min-height: 460px; }
+  .warehouse-diagram-stage { min-height: 390px; }
+}
+@media (max-width: 820px) {
+  .warehouse-shell { grid-template-columns: 190px minmax(0,1fr); width: calc(100% - 24px); min-height: 0; }
+  .warehouse-course-nav { position: static; height: auto; grid-row: 1 / span 2; }
+  .warehouse-center { min-height: 700px; }
+  .warehouse-diagram-card { min-height: 420px; }
+  .warehouse-diagram-stage { min-height: 345px; }
+}
+@media (max-width: 600px) {
+  .warehouse-shell { display: flex; flex-direction: column; width: calc(100% - 22px); min-height: 0; padding-top: 9px; gap: 10px; }
+  .warehouse-course-nav { height: auto; padding: 10px; }
+  .warehouse-center { height: auto; min-height: 0; }
+  .warehouse-lesson-heading h1 { font-size: 25px; }
+  .warehouse-diagram-card { min-height: 360px; }
+  .warehouse-diagram-stage { min-height: 300px; padding: 22px 12px; }
+  .warehouse-explainer { height: auto; padding: 14px; }
+  .warehouse-explanation-card { height: auto; }
+  .warehouse-step-navigation { margin-top: 16px; }
+  .warehouse-learning-card { display: block; }
+  .star-model { transform: scale(.9); }
+}
