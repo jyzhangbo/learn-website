@@ -3,7 +3,7 @@ import { renderAllocation } from './allocation-diagram.js';
 import { renderUnitModel } from './unit-diagram.js';
 import { renderRatio } from './ratio-diagram.js';
 import { renderHome, renderHeader, icon, escapeHtml as esc } from './home.js';
-import { renderDataWarehouse, allWarehouseLessons } from './data-warehouse.js';
+import { renderJavaCatalog, renderDataWarehouse, allWarehouseLessons } from './data-warehouse.js';
 
 const clamp = (value, max) => Math.max(0, Math.min(max, Number.isFinite(Number(value)) ? Math.trunc(Number(value)) : 0));
 const sectionKey = (topicId, sectionId) => `${topicId}:${sectionId}`;
@@ -14,8 +14,8 @@ function createStateForTopic(topicId = 'unitary') {
     view: 'home', topicId: topic.id, lessonIndex: 0, stepIndex: 0, replayKey: 0,
     paused: false, menuOpen: false, expandedTopicIds: [topic.id],
     expandedSectionIds: firstSection ? [sectionKey(topic.id, firstSection)] : [],
-    warehouseLessonId: allWarehouseLessons[0].id, warehouseStepIndex: 0,
-    expandedWarehouseSectionIds: ['foundation'],
+    javaDomain: 'warehouse', warehouseLessonId: allWarehouseLessons[0].id, warehouseStepIndex: 0,
+    expandedWarehouseSectionIds: [],
   };
 }
 export function createInitialState() {
@@ -27,21 +27,34 @@ export function transition(state, action) {
   const lastStep = lessons[state.lessonIndex].steps.length - 1;
   switch (action.type) {
     case 'home': return createInitialState();
-    case 'java-home': return { ...state, view: 'java' };
+    case 'java-home': return { ...state, view: 'java-catalog' };
+    case 'select-java-domain': {
+      const javaDomain = action.domainId === 'netty' ? 'netty' : 'warehouse';
+      const lessons = allWarehouseLessons.filter(item => item.domain === javaDomain);
+      const expandedWarehouseSectionIds = [...new Set(lessons.map(lesson => lesson.sectionId))];
+      return {
+        ...state,
+        view: 'java-course',
+        javaDomain,
+        warehouseLessonId: lessons[0].id,
+        warehouseStepIndex: 0,
+        expandedWarehouseSectionIds,
+      };
+    }
     case 'select-warehouse-lesson': {
       const lesson = allWarehouseLessons.find(item => item.id === action.lessonId) ?? allWarehouseLessons[0];
       const expandedWarehouseSectionIds = state.expandedWarehouseSectionIds ?? ['foundation'];
       return {
-        ...state, view: 'java', warehouseLessonId: lesson.id, warehouseStepIndex: 0,
+        ...state, view: 'java-course', javaDomain: lesson.domain, warehouseLessonId: lesson.id, warehouseStepIndex: 0,
         expandedWarehouseSectionIds: expandedWarehouseSectionIds.includes(lesson.sectionId) ? expandedWarehouseSectionIds : [...expandedWarehouseSectionIds, lesson.sectionId],
       };
     }
-    case 'toggle-warehouse-section': {
+    case 'expand-warehouse-section': {
       const expandedWarehouseSectionIds = state.expandedWarehouseSectionIds ?? ['foundation'];
       return {
         ...state,
         expandedWarehouseSectionIds: expandedWarehouseSectionIds.includes(action.sectionId)
-          ? expandedWarehouseSectionIds.filter(id => id !== action.sectionId)
+          ? expandedWarehouseSectionIds
           : [...expandedWarehouseSectionIds, action.sectionId],
       };
     }
@@ -128,7 +141,8 @@ function renderLesson(state) {
 
 export function renderApp(state) {
   if (state.view === 'home') return renderHome();
-  if (state.view === 'java') return renderDataWarehouse(state);
+  if (state.view === 'java-catalog') return renderJavaCatalog();
+  if (state.view === 'java-course' || state.view === 'java') return renderDataWarehouse(state);
   return renderLesson(state);
 }
 
@@ -138,7 +152,7 @@ function render() {
   if (!root) return;
   const scroll = root.querySelector('.topic-sidebar')?.scrollTop ?? 0;
   root.innerHTML = renderApp(state);
-  document.title = state.view === 'java' ? 'Java 技术知识 · 数据仓库基础' : '慢慢学 · 三年级应用题';
+  document.title = state.view === 'java-catalog' ? 'Java 技术知识 · 课程分类' : state.view === 'java-course' || state.view === 'java' ? `Java 技术知识 · ${allWarehouseLessons.find(lesson => lesson.id === state.warehouseLessonId)?.title ?? '课程'}` : '慢慢学 · 三年级应用题';
   const sidebar = root.querySelector('.topic-sidebar');
   if (sidebar) sidebar.scrollTop = scroll;
 }
@@ -168,12 +182,13 @@ if (root) {
       topicId: control.dataset.topicId,
       sectionId: control.dataset.sectionId,
       lessonId: control.dataset.lessonId,
+      domainId: control.dataset.domainId,
     });
     render();
-    const focusTarget = root.querySelector(`[data-action="${type}"]${control.dataset.topicId !== undefined ? `[data-topic-id="${control.dataset.topicId}"]` : ''}${control.dataset.sectionId !== undefined ? `[data-section-id="${control.dataset.sectionId}"]` : control.dataset.index !== undefined ? `[data-index="${control.dataset.index}"]` : control.dataset.lessonId !== undefined ? `[data-lesson-id="${control.dataset.lessonId}"]` : control.dataset.stepIndex !== undefined ? `[data-step-index="${control.dataset.stepIndex}"]` : ''}:not(:disabled)`);
+    const focusTarget = root.querySelector(`[data-action="${type}"]${control.dataset.topicId !== undefined ? `[data-topic-id="${control.dataset.topicId}"]` : ''}${control.dataset.sectionId !== undefined ? `[data-section-id="${control.dataset.sectionId}"]` : control.dataset.index !== undefined ? `[data-index="${control.dataset.index}"]` : control.dataset.lessonId !== undefined ? `[data-lesson-id="${control.dataset.lessonId}"]` : control.dataset.stepIndex !== undefined ? `[data-step-index="${control.dataset.stepIndex}"]` : control.dataset.domainId !== undefined ? `[data-domain-id="${control.dataset.domainId}"]` : ''}:not(:disabled)`);
     if (focusTarget) focusTarget.focus({ preventScroll: true });
     else root.querySelector('#current-step-title')?.focus({ preventScroll: true });
-    if (oldState.view !== state.view || oldState.lessonIndex !== state.lessonIndex || oldState.topicId !== state.topicId || oldState.warehouseLessonId !== state.warehouseLessonId) {
+    if (oldState.view !== state.view || oldState.lessonIndex !== state.lessonIndex || oldState.topicId !== state.topicId || oldState.warehouseLessonId !== state.warehouseLessonId || oldState.javaDomain !== state.javaDomain) {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
   });

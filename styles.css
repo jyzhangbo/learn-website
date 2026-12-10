@@ -533,6 +533,49 @@ body { color: var(--ink); font-size: 16px; line-height: 1.65; background: var(--
 .warehouse-course-heading { min-height: 39px; padding-inline: 9px; color: #303640; font-size: 14px; }
 .warehouse-course-heading small { color: #59616c; font-size: 11px; }
 .warehouse-course-lessons { gap: 4px; padding-left: 10px; }
+
+.java-domain-page { width: min(1120px,calc(100% - 48px)); min-height: calc(100dvh - 76px); margin: 0 auto; padding: 23px 0 48px; }
+.java-domain-page .knowledge-breadcrumb { padding: 0 2px 24px; color: #59616c; font-size: 13px; }
+.java-domain-page .knowledge-breadcrumb button { padding: 0; border: 0; background: none; color: #59616c; font: inherit; cursor: pointer; }
+.java-domain-page .knowledge-breadcrumb b { color: #303640; }
+.java-domain-heading { padding: 6px 4px 25px; }
+.java-domain-heading .eyebrow { margin-bottom: 9px; color: #64717a; }
+.java-domain-heading h1 { margin: 0; color: #242a32; font-size: clamp(32px,4vw,46px); font-weight: 800; letter-spacing: -1.2px; }
+.java-domain-heading > p:last-child { margin: 10px 0 0; color: #525d68; font-size: 15px; line-height: 1.8; }
+.java-domain-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.java-domain-card { display: grid; grid-template-rows: auto 150px auto auto 1fr auto; align-content: start; gap: 12px; min-height: 370px; padding: 21px; border: 1px solid #e0d8ca; border-radius: 18px; background: #fffefa; text-align: left; cursor: pointer; box-shadow: 0 6px 20px #493b2b0a; transition: transform .2s,box-shadow .2s,border-color .2s; }
+.java-domain-card:hover { transform: translateY(-3px); border-color: #d6ad8c; box-shadow: 0 12px 26px #493b2b16; }
+.java-domain-kicker { display: flex; justify-content: space-between; align-items: center; color: #6b655d; font-size: 11px; font-weight: 750; }
+.java-domain-kicker i { color: #646d76; font-size: 10px; font-style: normal; font-weight: 500; }
+.java-domain-art { display: flex; align-items: center; justify-content: center; gap: clamp(8px,2vw,22px); overflow: hidden; border: 1px solid #e8e0d5; border-radius: 14px; background-color: #f8f5ed; background-image: linear-gradient(#e7dfd155 1px,transparent 1px),linear-gradient(90deg,#e7dfd155 1px,transparent 1px); background-size: 22px 22px; }
+.java-domain-art > i:not(.netty-art-node) { display: grid; place-items: center; width: 62px; height: 49px; border: 1px solid #c3d0b8; border-radius: 11px; background: #edf2e8; color: #51654a; font-family: 'IBM Plex Mono',monospace; font-size: 13px; font-style: normal; font-weight: 700; }
+.java-domain-art > b { color: #af8154; font-size: 21px; }
+.java-domain-card.java-domain-netty .java-domain-art { background-color: #f2f4f3; }
+.netty-art-node { display: grid; place-items: center; min-width: 74px; height: 52px; padding: 0 9px; border: 1px solid #c5d1d6; border-radius: 12px; background: #edf2f4; color: #516b79; font-family: 'IBM Plex Mono',monospace; font-size: 11px; font-style: normal; font-weight: 700; }
+.java-domain-card > strong { color: #242a32; font-size: 23px; font-weight: 800; letter-spacing: -.4px; }
+.java-domain-subtitle { color: #a35c47; font-size: 12px; font-weight: 700; }
+.java-domain-description { color: #4f5863; font-size: 14px; line-height: 1.8; }
+.java-domain-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; padding-top: 13px; border-top: 1px solid #ece5dc; color: #454e58; font-size: 12px; font-weight: 700; }
+.java-domain-footer > span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #f8e8df; color: #bf604d; font-size: 17px; }
+.java-domain-netty .java-domain-subtitle { color: #58788b; }
+.java-domain-netty .java-domain-footer > span { background: #e8eff1; color: #58788b; }
+.warehouse-course-heading { cursor: default; }
+.warehouse-course-heading:hover { background: transparent; }
+@media (max-width: 640px) {
+  .java-domain-page { width: calc(100% - 30px); padding-top: 16px; }
+  .java-domain-page .knowledge-breadcrumb { padding-bottom: 18px; font-size: 11px; }
+  .java-domain-heading { padding-bottom: 17px; }
+  .java-domain-heading h1 { font-size: 29px; }
+  .java-domain-heading > p:last-child { font-size: 13px; }
+  .java-domain-grid { grid-template-columns: 1fr; gap: 12px; }
+  .java-domain-card { grid-template-rows: auto 108px auto auto 1fr auto; min-height: 0; padding: 15px; gap: 9px; }
+  .java-domain-art { gap: 9px; }
+  .java-domain-art > i:not(.netty-art-node) { width: 53px; height: 41px; font-size: 11px; }
+  .netty-art-node { min-width: 64px; height: 43px; font-size: 9px; }
+  .java-domain-card > strong { font-size: 19px; }
+  .java-domain-description { font-size: 12px; }
+  .java-domain-footer { padding-top: 9px; }
+}
 .warehouse-lesson-link { min-height: 38px; padding-inline: 10px; color: #3f4751; font-size: 13px; }
 .warehouse-lesson-link small { color: #59616c; font-size: 11px; }
 .warehouse-nav-foot { color: #565f69; font-size: 11px; }
@@ -646,6 +689,25 @@ body { color: var(--ink); font-size: 16px; line-height: 1.65; background: var(--
   .warehouse-learning-card { display: block; }
   .star-model { transform: scale(.9); }
 }
+
+.netty-flow-diagram,.netty-framing-diagram { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 14px; width: min(100%,900px); }
+.netty-node { display: grid; justify-items: center; gap: 7px; min-width: 140px; padding: 17px 15px; border: 1px solid #d8c7ae; border-radius: 13px; background: #fffefa; color: #302d2b; text-align: center; box-shadow: 0 4px 10px #493b2b10; transition: transform .2s,box-shadow .2s,border-color .2s,background .2s; }
+.netty-node b { color: #303640; font-size: 14px; font-weight: 750; }
+.netty-node span { color: #4f5863; font-size: 11px; line-height: 1.5; }
+.warehouse-diagram-stage .netty-node.is-focused { transform: translateY(-3px) scale(1.045); border-color: #cb7460; background: #fae7df; box-shadow: 0 8px 19px #d9705d2b; z-index: 1; }
+.netty-flow-diagram > i,.netty-framing-diagram > i { color: #b47c4f; font-size: 24px; font-style: normal; }
+.netty-reactor-diagram { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; width: min(100%,930px); padding: 15px 5px 66px; }
+.netty-reactor-clients { display: grid; gap: 8px; }.netty-reactor-clients .netty-node { min-width: 92px; padding: 12px 9px; }
+.netty-reactor-diagram > i,.netty-start-flow > i,.netty-handler-row > i,.netty-lifecycle-states > i { color: #b47c4f; font-size: 20px; font-style: normal; }
+.netty-worker-group { display: grid; justify-items: center; gap: 10px; padding: 13px; border: 1px dashed #b8c7ae; border-radius: 15px; background: #f4f6ef; }.netty-worker-group > small { color: #4f5863; font-size: 10px; font-weight: 700; }.netty-worker-pair { display: flex; align-items: center; gap: 7px; }.netty-worker-pair > i { color: #b47c4f; font-size: 15px; font-style: normal; }.netty-worker-pair .netty-node { min-width: 116px; padding: 12px 9px; }
+.netty-event-note { position: absolute; bottom: 14px; left: 50%; width: max-content; max-width: 95%; padding: 9px 14px; transform: translateX(-50%); border-radius: 9px; background: #f6eee0; color: #655441; font-size: 11px; text-align: center; }.netty-offload-node { position: absolute; right: 4%; bottom: -4px; }.netty-offload-node .netty-node { min-width: 155px; padding: 10px; border-color: #c2c9d2; background: #edf1f4; }
+.netty-lifecycle { display: grid; justify-items: center; gap: 32px; width: min(100%,900px); }.netty-start-flow { display: flex; align-items: center; justify-content: center; gap: 16px; width: 100%; }.netty-lifecycle-states { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; width: 100%; }.netty-lifecycle-states span { padding: 10px 13px; border: 1px solid #dbc9af; border-radius: 20px; background: #fffefa; color: #4d514c; font-size: 11px; font-weight: 700; }.netty-lifecycle > .netty-node { min-width: 220px; border-color: #c1cbd1; background: #eef2f3; }
+.netty-pipeline-diagram { display: grid; justify-items: stretch; gap: 15px; width: min(100%,850px); }.netty-direction { display: flex; justify-content: space-between; align-items: baseline; color: #414954; }.netty-direction b { color: #303640; font-size: 13px; }.netty-direction span { color: #58616b; font-size: 10px; }.netty-handler-row { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 15px 12px; border: 1px solid #e3daca; border-radius: 14px; background: #fffefa; }.netty-handler-row .netty-node { flex: 1; min-width: 0; }.outbound-direction { padding-top: 7px; border-top: 1px dashed #ded5c6; }.outbound-row { background: #f3f5ef; }.netty-exception-row { justify-self: center; }.netty-exception-row .netty-node { min-width: 190px; padding: 11px; border-color: #edc3b7; background: #fae7df; }
+.netty-bytebuf-diagram { display: grid; justify-items: center; gap: 12px; width: min(100%,760px); }.bytebuf-ruler { display: grid; grid-template-columns: 1fr 5fr 2fr; width: 100%; gap: 4px; }.bytebuf-ruler span { padding: 7px 4px; border-radius: 6px 6px 0 0; background: #eee8dd; color: #555d65; text-align: center; font-size: 10px; }.bytebuf-ruler span:nth-child(2) { background: #e6efdf; color: #46583e; }.bytebuf-cells { display: grid; grid-template-columns: 1fr repeat(5,1fr) 2fr; width: 100%; gap: 4px; }.bytebuf-cells > * { display: grid; place-items: center; min-height: 72px; border: 1px solid #d6c7b2; border-radius: 8px; background: #fffefa; color: #414954; font-size: 19px; font-style: normal; }.bytebuf-cells > i { background: #f3efe7; color: #666d73; font-size: 10px; }.bytebuf-cells > b { border-color: #b6c59f; background: #eef3e7; color: #4a5c42; }.bytebuf-indexes { display: flex; justify-content: space-between; width: 100%; color: #454e58; font-size: 10px; }.bytebuf-ownership,.bytebuf-safety,.bytebuf-views { padding: 11px 15px; border-radius: 10px; background: #f6eee0; color: #554b3b; font-size: 11px; text-align: center; }.bytebuf-safety { background: #fae7df; color: #674338; }.bytebuf-views { background: #edf1f4; color: #465d6b; }
+.netty-frame-example { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; width: 100%; margin-top: 16px; padding: 15px; border: 1px solid #ddd3c3; border-radius: 12px; background: #fffefa; }.netty-frame-example span { color: #505965; font-size: 10px; }.netty-frame-example b { padding: 9px 13px; border-radius: 7px; background: #e8efdf; color: #485a3e; font-family: 'IBM Plex Mono',monospace; font-size: 15px; }.netty-frame-example small { flex-basis: 100%; color: #626a72; font-size: 10px; }
+@media (max-width: 1120px) { .netty-flow-diagram,.netty-framing-diagram { gap: 8px; }.netty-node { min-width: 120px; padding: 13px 10px; }.netty-reactor-diagram { gap: 8px; }.netty-worker-group { padding: 9px; }.netty-worker-pair { gap: 5px; }.netty-worker-pair .netty-node { min-width: 100px; }.netty-start-flow { gap: 8px; }.netty-handler-row { gap: 5px; padding-inline: 8px; } }
+@media (max-width: 820px) { .netty-reactor-diagram { flex-wrap: wrap; padding-bottom: 75px; }.netty-offload-node { right: 50%; transform: translateX(50%); }.netty-lifecycle { gap: 20px; }.netty-start-flow { flex-wrap: wrap; }.netty-handler-row { flex-wrap: wrap; justify-content: center; }.netty-handler-row .netty-node { flex: 1 1 28%; }.netty-handler-row > i { font-size: 15px; } }
+@media (max-width: 600px) { .netty-flow-diagram,.netty-framing-diagram { gap: 6px; }.netty-node { min-width: 108px; padding: 11px 8px; }.netty-node b { font-size: 11px; }.netty-node span { font-size: 9px; }.netty-flow-diagram > i,.netty-framing-diagram > i { font-size: 16px; }.netty-reactor-diagram { gap: 5px; }.netty-reactor-clients .netty-node { min-width: 68px; padding: 8px 5px; }.netty-worker-group { max-width: 100%; }.netty-worker-pair { gap: 4px; }.netty-worker-pair .netty-node { min-width: 78px; padding: 8px 5px; }.netty-worker-pair > i { font-size: 10px; }.netty-event-note { bottom: 5px; font-size: 9px; }.netty-offload-node .netty-node { min-width: 120px; }.netty-lifecycle-states { gap: 5px; }.netty-lifecycle-states span { padding: 7px 8px; font-size: 8px; }.netty-lifecycle-states > i { font-size: 12px; }.netty-direction b { font-size: 10px; }.netty-direction span { font-size: 8px; }.netty-handler-row { gap: 3px; padding: 8px 5px; }.netty-handler-row .netty-node { flex-basis: 38%; }.netty-handler-row > i { font-size: 12px; }.netty-exception-row .netty-node { min-width: 150px; }.bytebuf-ruler span { font-size: 8px; }.bytebuf-cells { gap: 2px; }.bytebuf-cells > * { min-height: 48px; font-size: 14px; }.bytebuf-cells > i { font-size: 7px; }.bytebuf-indexes { font-size: 8px; }.bytebuf-ownership,.bytebuf-safety,.bytebuf-views { padding: 9px; font-size: 9px; }.netty-frame-example { gap: 5px; padding: 9px; }.netty-frame-example span,.netty-frame-example small { font-size: 8px; }.netty-frame-example b { padding: 7px; font-size: 11px; } }
 
 /* Math courses share the spacious classroom proportions and readable typography. */
 .classroom-shell {

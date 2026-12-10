@@ -3,6 +3,7 @@ import { renderHeader, icon, escapeHtml as esc } from './home.js';
 const warehouseSections = [
   {
     id: 'foundation',
+    domain: 'warehouse',
     title: '01. 基础',
     lessons: [
       {
@@ -29,6 +30,7 @@ const warehouseSections = [
   },
   {
     id: 'modeling',
+    domain: 'warehouse',
     title: '02. 分层与建模',
     lessons: [
       {
@@ -57,6 +59,7 @@ const warehouseSections = [
   },
   {
     id: 'processing',
+    domain: 'warehouse',
     title: '03. 数据加工',
     lessons: [
       {
@@ -83,6 +86,7 @@ const warehouseSections = [
   },
   {
     id: 'engineering',
+    domain: 'warehouse',
     title: '04. 工程实践',
     lessons: [
       {
@@ -109,15 +113,112 @@ const warehouseSections = [
       },
     ],
   },
+  {
+    id: 'netty',
+    domain: 'netty',
+    title: '05. Netty 核心原理',
+    lessons: [
+      {
+        id: 'netty-overview', title: 'Netty 解决什么问题', level: '入门', time: '8 分钟',
+        summary: '从一次网络请求看 Netty 如何管理连接、读写和协议处理。', diagram: 'netty-overview',
+        steps: [
+          { title: '应用面对的是网络连接', explanation: '服务端需要接收连接、读取字节、识别消息，再把业务结果写回去。连接数量和请求频率上升后，线程、缓冲区和异常处理都需要统一管理。', focus: 'client', note: '一次 TCP 读取得到的是字节片段，应用还需要判断它属于哪条完整消息。' },
+          { title: '传统阻塞模型会占用线程', explanation: '如果每条连接都绑定一个阻塞线程，线程会在等待网络数据时停住。连接很多时，线程栈、调度和上下文切换都会增加成本。', focus: 'server', note: '线程池能限制线程数量，但不能自动解决协议拆包和异步写入问题。' },
+          { title: 'Netty 管理 I/O 与事件分发', explanation: 'Netty 在底层封装 Java NIO 等传输能力，把连接读写转换成事件，再交给 EventLoop 和 ChannelPipeline 处理。应用可以聚焦协议与业务逻辑。', focus: 'eventloop', note: 'Netty 是网络应用框架，具体传输实现取决于运行平台和配置。' },
+          { title: '业务逻辑通过 Handler 接入', explanation: '开发者把解码、业务处理和编码拆成 Handler，按顺序组成处理链。连接、缓冲区和生命周期事件由框架对象协作管理。', focus: 'pipeline', note: '框架负责 I/O 生命周期，但协议正确性和业务线程安全仍由应用设计保证。' },
+        ],
+      },
+      {
+        id: 'netty-reactor', title: 'Reactor 与 EventLoop', level: '线程模型', time: '10 分钟',
+        summary: '看清 Boss、Worker 和 EventLoop 如何分担连接接入与 I/O 处理。', diagram: 'netty-reactor',
+        steps: [
+          { title: 'Reactor 由事件驱动', explanation: '线程等待一组 I/O 就绪事件，某个连接可读或可写时再处理对应事件。线程不用为每条空闲连接单独阻塞等待。', focus: 'boss', note: '事件循环适合大量连接，但 Handler 不应执行长时间阻塞工作。' },
+          { title: 'Boss EventLoop 接收连接', explanation: '服务端 Bootstrap 将监听 Channel 注册到 Boss EventLoop。它接收新的连接请求，并把建立后的子 Channel 分配给 Worker 组。', focus: 'boss', note: '单 Boss 还是多 Boss、线程数量如何设定，要结合连接建立速率和部署规模。' },
+          { title: 'Worker EventLoop 处理 I/O', explanation: '子 Channel 注册到某个 Worker EventLoop 后，读写就绪事件由这个循环持续处理。一个 EventLoop 通常能够管理多个 Channel。', focus: 'worker', note: '连接数远多于 I/O 线程数是事件循环模型的重要特点。' },
+          { title: '一个 Channel 绑定一个 EventLoop', explanation: '注册完成后，Channel 的 I/O 事件和常规 Handler 回调由同一个 EventLoop 串行执行，减少共享状态并发访问。', focus: 'channel', note: '串行回调不等于所有业务都线程安全，外部线程仍可能提交写操作或修改共享对象。' },
+          { title: '阻塞任务需要移出 I/O 循环', explanation: '数据库查询、文件操作或长时间计算若直接运行在 EventLoop，会拖慢同一循环上的其他连接。可把耗时工作交给受控业务线程池，再把结果写回 Channel。', focus: 'offload', note: '业务线程池也要有界、可观测，并定义拒绝和超时策略。' },
+        ],
+      },
+      {
+        id: 'netty-channel', title: 'Channel 与连接生命周期', level: '核心组件', time: '9 分钟',
+        summary: '从 Bootstrap 配置到连接关闭，梳理 Channel 如何进入并退出事件循环。', diagram: 'netty-channel',
+        steps: [
+          { title: 'Bootstrap 组织启动配置', explanation: '客户端 Bootstrap 和服务端 ServerBootstrap 负责组合 EventLoopGroup、Channel 类型、选项和初始化 Handler。配置完成后发起 connect 或 bind。', focus: 'bootstrap', note: '服务端配置通常分别指定父 Channel 与子 Channel 的初始化逻辑。' },
+          { title: 'Channel 代表一次网络端点', explanation: 'Channel 封装连接或监听端点的读写操作、地址、配置和关闭状态。服务端监听 Channel 接收连接，子 Channel 则对应具体客户端连接。', focus: 'channel', note: '不要把服务端监听 Channel 和每条客户端连接的子 Channel 混为一谈。' },
+          { title: '注册后由 EventLoop 驱动', explanation: 'Channel 创建后会注册到 EventLoop，并收到注册、激活、读取、写入和关闭等生命周期事件。不同阶段会触发 Pipeline 中相应的回调。', focus: 'eventloop', note: '连接可用前应完成必要初始化，关闭时释放与连接关联的业务资源。' },
+          { title: '异步操作通过 Future 返回', explanation: 'bind、connect、write 和 close 通常返回异步结果对象。调用提交后可以继续执行，完成状态和失败原因通过监听器或回调取得。', focus: 'future', note: '不要在 EventLoop 线程上同步等待同一循环中的异步操作完成。' },
+        ],
+      },
+      {
+        id: 'netty-pipeline', title: 'Pipeline 与 Handler', level: '核心组件', time: '10 分钟',
+        summary: '把字节解码、业务处理和响应编码组织为有方向的处理链。', diagram: 'netty-pipeline',
+        steps: [
+          { title: 'Pipeline 挂载一组 Handler', explanation: '每条 Channel 都有自己的 ChannelPipeline。开发者可以把帧解码器、消息解码器、业务 Handler 和编码器按职责加入链中。', focus: 'pipeline', note: '不同连接通常拥有独立 Pipeline 和 Handler 实例，除非明确设计为共享。' },
+          { title: '入站事件从前向后传播', explanation: '入站字节到达后，read、channelActive 等事件按 Pipeline 的入站顺序向后传播。解码器可以把字节转换成消息，再交给后续业务 Handler。', focus: 'inbound', note: 'Handler 可以消费事件，也可以通过上下文继续传播。' },
+          { title: '出站写操作沿相反方向传播', explanation: '业务调用 write 或 writeAndFlush 后，出站操作沿 Pipeline 的出站方向经过编码器，最终转换为字节并交给传输层发送。', focus: 'outbound', note: '出站 Handler 的执行顺序与它们在 Pipeline 中的入站位置相关。' },
+          { title: 'ChannelHandlerContext 控制传播', explanation: 'Handler 可通过 ChannelHandlerContext 访问当前链路位置、Channel 和事件循环，并决定从当前节点继续传播、写出响应或关闭连接。', focus: 'context', note: '明确使用 ctx.write 还是 channel.write，有助于理解出站操作从哪里开始经过链路。' },
+          { title: '异常处理也属于处理链', explanation: '解码或业务处理发生异常时，exceptionCaught 可以记录上下文、返回协议错误或关闭连接。错误处理应避免吞掉异常后让连接留在未知状态。', focus: 'exception', note: '共享的 Sharable Handler 不能保存未隔离的连接级可变状态。' },
+        ],
+      },
+      {
+        id: 'netty-bytebuf', title: 'ByteBuf 与内存管理', level: '核心组件', time: '9 分钟',
+        summary: '理解读写索引、引用计数与缓冲区释放，避免数据错读和内存泄漏。', diagram: 'netty-bytebuf',
+        steps: [
+          { title: 'ByteBuf 用读写索引管理数据', explanation: 'ByteBuf 用 readerIndex 标记可读数据起点，用 writerIndex 标记已写数据末尾。写入推进 writerIndex，读取推进 readerIndex，容量不足时还可能扩容。', focus: 'indexes', note: '可读长度是 writerIndex 减 readerIndex，已读区域不会自动等同于整个缓冲区内容。' },
+          { title: '派生缓冲区可能共享底层内存', explanation: 'slice、duplicate 等视图通常共享原缓冲区存储，只拥有各自的索引状态。修改共享区域会互相可见，生命周期也需要共同考虑。', focus: 'views', note: '跨 Handler 保留视图时，确认底层 ByteBuf 在使用期间仍然有效。' },
+          { title: '引用计数管理缓冲区生命周期', explanation: '引用计数归零时，Netty 可以回收相关缓冲区资源。入站消息若被 Handler 消费，通常由框架释放；若需要保留，应按 API 约定 retain 并在用完后 release。', focus: 'refcount', note: '每次额外 retain 都应有对应 release，并覆盖异常和取消路径。' },
+          { title: '用工具检查泄漏与越界', explanation: '越界读写往往说明协议长度、索引或生命周期处理有误。开启适当的泄漏检测、覆盖异常路径测试，并避免把池化 ByteBuf 当成永久对象保存。', focus: 'safety', note: '优先用 try/finally 或明确的所有权约定保证 release 一定执行。' },
+        ],
+      },
+      {
+        id: 'netty-framing', title: 'TCP 粘包拆包与解码器', level: '协议处理', time: '10 分钟',
+        summary: '从 TCP 字节流特性出发，设计明确的消息边界和安全解码流程。', diagram: 'netty-framing',
+        steps: [
+          { title: 'TCP 只提供有序字节流', explanation: 'TCP 不保留应用层每次 write 的消息边界。一次读取可能只拿到半条消息，也可能同时包含多条消息。', focus: 'stream', note: '不能把一次 channelRead 直接当成一条完整业务消息。' },
+          { title: '协议必须定义消息边界', explanation: '常见方式包括固定长度、分隔符或长度字段。长度字段协议通常先读固定头部，再按声明长度收集完整消息体。', focus: 'protocol', note: '长度字段的字节序、字段宽度和是否包含头部都要在协议中约定。' },
+          { title: '解码器缓存未完整的数据', explanation: '累计解码器会在数据不完整时保留片段，等后续字节到达后继续解析。解析完成一帧后，要准确推进读取位置并继续处理缓冲区里的下一帧。', focus: 'decoder', note: '半包、多帧合并和帧尾恰好跨读取边界都需要测试。' },
+          { title: '使用长度字段解码器限定帧', explanation: 'LengthFieldBasedFrameDecoder 可以按长度字段切分数据帧，但偏移、长度调整和最大帧长必须与协议匹配。超长帧应拒绝或关闭连接。', focus: 'length', note: '最大帧长可以限制恶意或错误长度声明带来的内存占用。' },
+          { title: '验证边界与异常输入', explanation: '测试完整帧、拆成多段的帧、多个帧合并输入、非法长度和连接中途关闭。解析异常时要有明确响应或关闭策略，避免连接状态失步。', focus: 'tests', note: '协议兼容变更要考虑版本号、旧客户端行为和灰度期间的双版本解析。' },
+        ],
+      },
+    ],
+  },
 ];
 
-const allWarehouseLessons = warehouseSections.flatMap(section => section.lessons.map(lesson => ({ ...lesson, sectionId: section.id, sectionTitle: section.title })));
+const allWarehouseLessons = warehouseSections.flatMap(section => section.lessons.map(lesson => ({ ...lesson, domain: section.domain, sectionId: section.id, sectionTitle: section.title })));
+
+const javaDomains = [
+  { id: 'warehouse', kicker: '数据工程', title: '数据仓库', subtitle: '从数据分层与建模，走到数据加工和可靠性实践。', diagram: 'warehouse', courseCount: 8 },
+  { id: 'netty', kicker: '网络通信', title: 'Netty 核心原理', subtitle: '理解事件循环、Pipeline、ByteBuf 与 TCP 协议解码。', diagram: 'netty', courseCount: 6 },
+];
+
+function renderJavaCatalog() {
+  return `${renderHeader(true)}<main class="java-domain-page">
+    <div class="knowledge-breadcrumb"><button data-action="home">首页</button><i>/</i><b>Java 技术知识</b></div>
+    <section class="java-domain-heading"><p class="eyebrow"><span></span> JAVA 技术专栏</p><h1>选择一个知识方向</h1><p>按主题进入课程，跟着图解逐步理解核心概念。</p></section>
+    <section class="java-domain-grid" aria-label="Java 知识方向">${javaDomains.map((domain, index) => `<button class="java-domain-card java-domain-${domain.id}" data-action="select-java-domain" data-domain-id="${domain.id}"><span class="java-domain-kicker">方向 0${index + 1} <i>${domain.courseCount} 个专题</i></span><span class="java-domain-art" aria-hidden="true">${domain.diagram === 'warehouse' ? '<i>ODS</i><b>→</b><i>DWD</i><b>→</b><i>ADS</i>' : '<i class="netty-art-node">TCP</i><b>→</b><i class="netty-art-node">EventLoop</i><b>→</b><i class="netty-art-node">Handler</i>'}</span><strong>${domain.title}</strong><span class="java-domain-subtitle">${domain.kicker}</span><span class="java-domain-description">${domain.subtitle}</span><span class="java-domain-footer">进入课程 <span aria-hidden="true">↗</span></span></button>`).join('')}</section>
+  </main>`;
+}
 
 function box(title, subtitle = '', id = '') {
   return `<div class="warehouse-node ${id ? `node-${id}` : ''}"><b>${title}</b>${subtitle ? `<span>${subtitle}</span>` : ''}</div>`;
 }
 
+function nettyNode(id, title, subtitle = '') {
+  return `<div class="netty-node node-${id}"><b>${title}</b>${subtitle ? `<span>${subtitle}</span>` : ''}</div>`;
+}
+
+function renderNettyDiagram(type) {
+  if (type === 'netty-overview') return `<div class="netty-flow-diagram">${nettyNode('client', '客户端', '连接与请求')}<i>→</i>${nettyNode('server', 'Netty 服务端', '接入连接')}<i>→</i>${nettyNode('eventloop', 'EventLoop', '事件驱动 I/O')}<i>→</i>${nettyNode('pipeline', 'ChannelPipeline', '解码 · 业务 · 编码')}</div>`;
+  if (type === 'netty-reactor') return `<div class="netty-reactor-diagram"><div class="netty-reactor-clients">${nettyNode('client', '连接 A')}${nettyNode('client', '连接 B')}${nettyNode('client', '连接 C')}</div><i>→</i>${nettyNode('boss', 'Boss EventLoop', 'Selector 接收并分配连接')}<i>→</i><div class="netty-worker-group"><small>Worker EventLoopGroup</small><div class="netty-worker-pair">${nettyNode('worker', 'Worker EventLoop', '处理 I/O 事件')}<i>→</i>${nettyNode('channel', '多个 Channel', '回调在本循环中串行')}</div><div class="netty-worker-pair">${nettyNode('worker', 'Worker EventLoop', '处理 I/O 事件')}<i>→</i>${nettyNode('channel', '多个 Channel', '回调在本循环中串行')}</div></div><div class="netty-event-note">一个 EventLoop 可以管理多个 Channel；同一 Channel 的 I/O 回调串行执行</div><div class="netty-offload-node">${nettyNode('offload', '业务线程池', '执行阻塞或耗时任务')}</div></div>`;
+  if (type === 'netty-channel') return `<div class="netty-lifecycle"><div class="netty-start-flow">${nettyNode('bootstrap', 'Bootstrap 配置', 'Group · Channel · Handler')}<i>→</i>${nettyNode('channel', 'Channel 创建', '连接或监听端点')}<i>→</i>${nettyNode('eventloop', '注册到 EventLoop', '开始接收事件')}</div><div class="netty-lifecycle-states"><span>REGISTERED</span><i>→</i><span>ACTIVE</span><i>→</i><span>READ / WRITE</span><i>→</i><span>INACTIVE</span><i>→</i><span>UNREGISTERED</span></div>${nettyNode('future', 'ChannelFuture', '异步操作结果')}</div>`;
+  if (type === 'netty-pipeline') return `<div class="netty-pipeline-diagram node-pipeline"><div class="netty-direction"><b>入站事件</b><span>Inbound · 从前向后</span></div><div class="netty-handler-row">${nettyNode('inbound', 'FrameDecoder', '字节流 → 帧')}<i>→</i>${nettyNode('inbound', 'MessageDecoder', '帧 → 消息')}<i>→</i>${nettyNode('context', '业务 Handler', '处理消息')}</div><div class="netty-direction outbound-direction"><b>出站写入</b><span>Outbound · 反向经过</span></div><div class="netty-handler-row outbound-row">${nettyNode('outbound', 'FrameEncoder', '帧封装')}<i>←</i>${nettyNode('outbound', 'MessageEncoder', '消息 → 字节')}<i>←</i>${nettyNode('context', '业务响应', 'write / flush')}</div><div class="netty-exception-row">${nettyNode('exception', 'exceptionCaught', '集中处理链路异常')}</div></div>`;
+  if (type === 'netty-bytebuf') return `<div class="netty-bytebuf-diagram"><div class="bytebuf-ruler node-indexes"><span>可丢弃区域</span><span>可读区域</span><span>可写区域</span></div><div class="bytebuf-cells node-indexes"><i>已读</i><b>H</b><b>E</b><b>L</b><b>L</b><b>O</b><i>空闲容量</i></div><div class="bytebuf-indexes node-indexes"><span>readerIndex</span><span>writerIndex</span><span>capacity</span></div><div class="bytebuf-ownership node-refcount">分配 → 传递 / retain → 使用 → release</div><div class="bytebuf-safety node-safety">视图可能共享内存 · 所有权决定谁负责释放</div><div class="bytebuf-views node-views">slice / duplicate 可能共享底层存储</div></div>`;
+  return `<div class="netty-framing-diagram">${nettyNode('stream', 'TCP 字节流', '可能半帧 · 也可能多帧')}<i>→</i>${nettyNode('protocol', '消息边界规则', '固定长 / 分隔符 / 长度字段')}<i>→</i>${nettyNode('decoder', '累计解码器', '缓存并识别完整帧')}<i>→</i>${nettyNode('tests', '业务消息', '验证帧长与内容')}<div class="netty-frame-example node-length"><span>长度头</span><b>0005</b><span>消息体</span><b>HELLO</b><small>最大帧长限制缓冲区增长</small></div></div>`;
+}
+
 function renderDiagram(type) {
+  if (type.startsWith('netty-')) return renderNettyDiagram(type);
   if (type === 'overview') return `<div class="warehouse-flow-diagram"><div class="diagram-group"><small>业务数据源</small><div class="warehouse-node-stack">${box('订单库', '交易记录', 'sources')}${box('用户库', '账户与属性', 'sources')}${box('业务日志', '行为事件', 'sources')}</div></div><i class="warehouse-connector">→</i><div class="warehouse-node node-process"><b>采集与加工</b><span>清洗 · 关联 · 汇总</span><small>数据链路</small></div><i class="warehouse-connector">→</i>${box('数据仓库', '统一口径 · 历史数据', 'warehouse')}<i class="warehouse-connector">→</i><div class="diagram-group"><small>数据使用方</small><div class="warehouse-node-stack">${box('经营报表', '指标分析', 'consumers')}${box('数据服务', '应用查询', 'consumers')}</div></div></div>`;
   if (type === 'workloads') return `<div class="warehouse-compare-diagram"><article class="workload-card node-oltp"><small>在线交易 · OLTP</small>${box('订单服务', '提交订单')}${box('业务数据库', '事务读写')}</article><div class="workload-bridge node-bridge"><span>数据同步与加工</span><i>→</i></div><article class="workload-card node-olap"><small>分析查询 · OLAP</small>${box('数据仓库', '历史明细与汇总')}${box('月销售分析', '地区 × 商品 × 时间')}</article></div>`;
   if (type === 'layers') return `<div class="layer-diagram"><div class="layer-source"><small>示例输入</small><b>订单明细</b><span>订单号 · 商品 · 金额 · 时间</span></div><div class="layer-stack"><div class="layer-card node-ods"><b>ODS</b><span>接入原始数据</span></div><div class="layer-arrow">清洗 · 规范化 ↓</div><div class="layer-card node-dwd"><b>DWD</b><span>标准明细记录</span></div><div class="layer-arrow">按主题汇总 ↓</div><div class="layer-card node-dws"><b>DWS</b><span>商品日销售汇总</span></div><div class="layer-arrow">按应用组织 ↓</div><div class="layer-card node-ads"><b>ADS</b><span>月销售报表数据</span></div></div><div class="layer-output">经营报表</div></div>`;
@@ -129,17 +230,21 @@ function renderDiagram(type) {
 }
 
 function renderDataWarehouse(state) {
-  const lesson = allWarehouseLessons.find(item => item.id === state.warehouseLessonId) ?? allWarehouseLessons[0];
+  const javaDomain = state.javaDomain ?? 'warehouse';
+  const domainSections = warehouseSections.filter(section => section.domain === javaDomain);
+  const domainLessons = allWarehouseLessons.filter(item => item.domain === javaDomain);
+  const lesson = domainLessons.find(item => item.id === state.warehouseLessonId) ?? domainLessons[0];
   const stepIndex = Math.max(0, Math.min(lesson.steps.length - 1, state.warehouseStepIndex ?? 0));
   const step = lesson.steps[stepIndex];
-  const lessonCount = allWarehouseLessons.length;
+  const lessonCount = domainLessons.length;
   const diagram = renderDiagram(lesson.diagram).replaceAll(`node-${step.focus}`, `node-${step.focus} is-focused`);
-  const lessonNav = warehouseSections.map(section => `<section class="warehouse-course-section"><button class="warehouse-course-heading" data-action="toggle-warehouse-section" data-section-id="${section.id}" aria-expanded="${state.expandedWarehouseSectionIds?.includes(section.id) ?? section.id === lesson.sectionId}"><span>${esc(section.title)}</span><small>${section.lessons.length}</small></button><div class="warehouse-course-lessons" ${state.expandedWarehouseSectionIds?.includes(section.id) ?? section.id === lesson.sectionId ? '' : 'hidden'}>${section.lessons.map(item => `<button class="warehouse-lesson-link ${item.id === lesson.id ? 'is-current' : ''}" data-action="select-warehouse-lesson" data-lesson-id="${item.id}" ${item.id === lesson.id ? 'aria-current="page"' : ''}><span>${esc(item.title)}</span><small>${esc(item.level)}</small></button>`).join('')}</div></section>`).join('');
-  return `${renderHeader(true)}<main class="warehouse-shell">
-    <aside class="warehouse-course-nav" aria-label="数仓课程目录"><div class="warehouse-nav-title"><span class="warehouse-nav-mark">DW</span><div><small>JAVA 技术专栏</small><h2>数据仓库</h2></div></div><p class="warehouse-nav-intro">从基础概念到工程实践</p><div class="warehouse-nav-count">课程目录 <span>${lessonCount} 课</span></div><nav>${lessonNav}</nav><div class="warehouse-nav-foot">基础概念 · 图解步骤 · 工程实践</div></aside>
-    <section class="warehouse-center" aria-label="课程图解"><div class="warehouse-breadcrumb"><button data-action="home">首页</button><i>/</i><span>数据仓库</span><i>/</i><b>${esc(lesson.sectionTitle)}</b></div><header class="warehouse-lesson-heading"><div><p class="eyebrow">${esc(lesson.level)} <span class="title-dash">—</span> ${esc(lesson.time)}</p><h1>${esc(lesson.title)}</h1><p>${esc(lesson.summary)}</p></div><span class="warehouse-lesson-count">${allWarehouseLessons.indexOf(lesson) + 1} / ${lessonCount} 课</span></header><div class="warehouse-diagram-card"><div class="warehouse-diagram-topline"><span><i></i> 知识图解</span><span>步骤 ${stepIndex + 1} / ${lesson.steps.length}</span></div><div class="warehouse-diagram-stage">${diagram}</div><div class="warehouse-diagram-legend"><span><i></i> 数据流向</span><span><i></i> 当前讲解</span><span><i></i> 数据处理</span></div></div><div class="warehouse-step-track"><div class="warehouse-track-heading"><b>本课内容</b><span>第 ${stepIndex + 1} 步，共 ${lesson.steps.length} 步</span></div><div class="warehouse-step-items">${lesson.steps.map((item, index) => `<button class="warehouse-step-item ${index === stepIndex ? 'is-current' : ''} ${index < stepIndex ? 'is-past' : ''}" data-action="warehouse-step" data-step-index="${index}" ${index === stepIndex ? 'aria-current="step"' : ''}><i>${index + 1}</i><span>${esc(item.title)}</span></button>`).join('')}</div></div></section>
+  const lessonNav = domainSections.map(section => `<section class="warehouse-course-section"><button class="warehouse-course-heading" data-action="expand-warehouse-section" data-section-id="${section.id}" aria-expanded="true"><span>${esc(section.title)}</span><small>${section.lessons.length}</small></button><div class="warehouse-course-lessons">${section.lessons.map(item => `<button class="warehouse-lesson-link ${item.id === lesson.id ? 'is-current' : ''}" data-action="select-warehouse-lesson" data-lesson-id="${item.id}" ${item.id === lesson.id ? 'aria-current="page"' : ''}><span>${esc(item.title)}</span><small>${esc(item.level)}</small></button>`).join('')}</div></section>`).join('');
+  const domainTitle = javaDomains.find(domain => domain.id === javaDomain)?.title ?? 'Java 技术知识';
+  return `${renderHeader(true, true)}<main class="warehouse-shell">
+    <aside class="warehouse-course-nav" aria-label="Java 技术课程目录"><div class="warehouse-nav-title"><span class="warehouse-nav-mark">J</span><div><small>JAVA 技术专栏</small><h2>Java 技术知识</h2></div></div><p class="warehouse-nav-intro">从基础原理到工程实践</p><div class="warehouse-nav-count">课程目录 <span>${lessonCount} 课</span></div><nav>${lessonNav}</nav><div class="warehouse-nav-foot">数据工程 · 网络通信 · 工程实践</div></aside>
+    <section class="warehouse-center" aria-label="课程图解"><div class="warehouse-breadcrumb"><button data-action="home">首页</button><i>/</i><button data-action="java-home">Java 技术</button><i>/</i><span>${esc(domainTitle)}</span><i>/</i><b>${esc(lesson.sectionTitle)}</b></div><header class="warehouse-lesson-heading"><div><p class="eyebrow">${esc(lesson.level)} <span class="title-dash">—</span> ${esc(lesson.time)}</p><h1>${esc(lesson.title)}</h1><p>${esc(lesson.summary)}</p></div><span class="warehouse-lesson-count">${domainLessons.indexOf(lesson) + 1} / ${lessonCount} 课</span></header><div class="warehouse-diagram-card"><div class="warehouse-diagram-topline"><span><i></i> 知识图解</span><span>步骤 ${stepIndex + 1} / ${lesson.steps.length}</span></div><div class="warehouse-diagram-stage">${diagram}</div><div class="warehouse-diagram-legend"><span><i></i> 数据流向</span><span><i></i> 当前讲解</span><span><i></i> 数据处理</span></div></div><div class="warehouse-step-track"><div class="warehouse-track-heading"><b>本课内容</b><span>第 ${stepIndex + 1} 步，共 ${lesson.steps.length} 步</span></div><div class="warehouse-step-items">${lesson.steps.map((item, index) => `<button class="warehouse-step-item ${index === stepIndex ? 'is-current' : ''} ${index < stepIndex ? 'is-past' : ''}" data-action="warehouse-step" data-step-index="${index}" ${index === stepIndex ? 'aria-current="step"' : ''}><i>${index + 1}</i><span>${esc(item.title)}</span></button>`).join('')}</div></div></section>
     <aside class="warehouse-explainer" aria-label="当前步骤讲解"><article class="warehouse-explanation-card"><div class="warehouse-explanation-topline"><span>第 ${stepIndex + 1} / ${lesson.steps.length} 步</span><b>${esc(lesson.level)}</b></div><h2>${esc(step.title)}</h2><p class="warehouse-explanation-copy">${esc(step.explanation)}</p><div class="warehouse-example-note"><span>例子与提示</span><p>${esc(step.note)}</p></div><div class="warehouse-step-navigation"><button data-action="warehouse-previous" ${stepIndex === 0 ? 'disabled' : ''}>${icon('back', 15)} 上一步</button><button class="warehouse-next-button" data-action="warehouse-next" ${stepIndex === lesson.steps.length - 1 ? 'disabled' : ''}>下一步 ${icon('arrow', 15)}</button></div></article><article class="warehouse-learning-card"><b>本课要点</b><p>${esc(lesson.summary)}</p><span>理解流程后，再看具体工具和实现方式。</span></article><button class="warehouse-home-link" data-action="home">${icon('back', 15)} 回到学习首页</button></aside>
   </main>`;
 }
 
-export { renderDataWarehouse, warehouseSections, allWarehouseLessons };
+export { renderJavaCatalog, renderDataWarehouse, warehouseSections, allWarehouseLessons, javaDomains };

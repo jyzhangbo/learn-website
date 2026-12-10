@@ -28,11 +28,13 @@ function pencilSvg(label = '') {
   </svg>`;
 }
 
-function renderHeader(knowledgeView = false) {
+function renderHeader(knowledgeView = false, javaCourseView = false) {
+  const headerAction = knowledgeView ? (javaCourseView ? 'java-home' : 'home') : 'catalogue';
+  const headerActionLabel = knowledgeView ? (javaCourseView ? 'Java 知识分类' : '回到首页') : '课程目录';
   return `<header class="site-header">
     <a class="brand" href="#home" data-action="home" aria-label="慢慢学首页"><span class="brand-mark">${icon('book', 21)}</span><span>慢慢<span class="brand-accent">学</span></span></a>
     <div class="header-meta"><span class="grade-pill">${knowledgeView ? 'Java 技术' : '三年级'}</span><span class="header-divider"></span><span>${knowledgeView ? '知识专栏' : '应用题小课堂'}</span></div>
-    <a class="header-help" href="${knowledgeView ? '#home' : '#course'}" data-action="${knowledgeView ? 'home' : 'catalogue'}">${knowledgeView ? '回到首页' : '课程目录'} <span aria-hidden="true">↗</span></a>
+    <a class="header-help" href="${knowledgeView ? (javaCourseView ? '#java' : '#home') : '#course'}" data-action="${headerAction}">${headerActionLabel} <span aria-hidden="true">↗</span></a>
   </header>`;
 }
 
@@ -65,7 +67,7 @@ function renderHome() {
       <div class="knowledge-entry-copy"><p class="eyebrow">另一个学习方向</p><h2 id="knowledge-entry-title">也来学点 Java 技术</h2><p>为 Java 程序员整理常见技术知识，从数据仓库开始。</p></div>
       <button class="knowledge-entry-card" data-action="java-home" aria-label="进入 Java 技术知识专栏">
         <span class="knowledge-entry-icon" aria-hidden="true">J</span>
-        <span class="knowledge-entry-card-copy"><strong>Java 技术知识</strong><span>数据仓库基础 · 分层、建模与数据加工</span></span>
+        <span class="knowledge-entry-card-copy"><strong>Java 技术知识</strong><span>数据仓库 · Netty 核心原理</span></span>
         <span class="knowledge-entry-arrow" aria-hidden="true">↗</span>
       </button>
     </section>
