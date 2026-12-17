@@ -1416,8 +1416,9 @@ body {
   box-shadow: 0 4px 16px rgba(64, 52, 36, .04);
 }
 .warehouse-explanation-card {
+  flex: 0 0 auto;
   height: auto;
-  min-height: 0;
+  min-height: auto;
   padding: 20px;
   border: 1px solid #e4ddd2;
   border-radius: 14px;
@@ -1449,6 +1450,7 @@ body {
   transform: translateY(-1px);
 }
 .warehouse-learning-card {
+  flex: 0 0 auto;
   margin-top: 0;
   padding: 16px 18px;
   border-color: #e4ddd2;
@@ -1457,6 +1459,7 @@ body {
   box-shadow: 0 3px 12px rgba(64, 52, 36, .04);
 }
 .warehouse-home-link {
+  flex: 0 0 auto;
   margin-top: 2px;
   padding: 8px 4px;
   font-weight: 600;
