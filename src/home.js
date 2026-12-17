@@ -74,8 +74,8 @@ function renderHome() {
         <span class="knowledge-entry-icon" aria-hidden="true">J</span>
         <span class="knowledge-entry-card-copy">
           <strong>Java 技术知识</strong>
-          <span>数据仓库 · Netty 核心原理</span>
-          <span class="knowledge-entry-pills" aria-hidden="true"><i>数据仓库 8 课</i><i>Netty 6 课</i><i>交互图解</i></span>
+          <span>数据仓库 · Netty 核心原理 · 大模型底层原理</span>
+          <span class="knowledge-entry-pills" aria-hidden="true"><i>数据仓库 8 课</i><i>Netty 6 课</i><i>大模型原理 7 课</i><i>交互图解</i></span>
         </span>
         <span class="knowledge-entry-arrow" aria-hidden="true">↗</span>
       </button>

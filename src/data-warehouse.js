@@ -183,6 +183,101 @@ const warehouseSections = [
       },
     ],
   },
+  {
+    id: 'llm-foundation',
+    domain: 'llm',
+    title: '01. 文本与注意力',
+    lessons: [
+      {
+        id: 'llm-token-embedding', title: 'Token 与语义向量', level: '入门', time: '8 分钟',
+        summary: '大模型不直接读汉字或英文单词，先切成 Token 再映射成可计算的语义向量。', diagram: 'llm-token',
+        steps: [
+          { title: '模型看不懂原始字符串', explanation: '神经网络本质上只做浮点矩阵运算，无法直接对“充电订单超时退款”这样的字符串做加减乘除，所以输入必须先被编码成数字。', focus: 'raw', note: '类比 Java：就像 HTTP 报文要先反序列化成结构化对象，才能进入业务计算。' },
+          { title: '分词器把文本切成 Token', explanation: 'Tokenizer（常见如 BPE 算法）会按高频子词切分文本。常见词可能整体是一个 Token，生僻词或长中文短语可能被拆成多个 Token，再查词表转成整数 ID。', focus: 'tokenizer', note: 'API 计费、上下文上限和吞吐速度都按 Token 算，不按字符数算。' },
+          { title: 'Embedding 把编号变成语义坐标', explanation: '整数 ID 本身没有语义距离（编号 101 和 102 未必意思相近）。Embedding 层通过查表把每个 Token ID 映射成几千维的浮点向量，意思相近的词在空间里距离更近。', focus: 'embedding', note: '“订单”和“账单”的向量距离通常很近，而和“雨伞”的距离很远。' },
+          { title: '加上位置编码保留语序', explanation: '“用户给电桩付钱”和“电桩给用户付钱”包含完全相同的词，意思却相反。模型会给每个位置叠加位置编码（如 RoPE），让后续层知道谁在前、谁在后。', focus: 'position', note: '没有位置信息时，Transformer 会把句子当成无序的词袋。' },
+        ],
+      },
+      {
+        id: 'llm-attention', title: 'Transformer 与自注意力', level: '核心概念', time: '12 分钟',
+        summary: '理解 Query、Key、Value 如何让每个词在上下文里找到真正相关的信息。', diagram: 'llm-attention',
+        steps: [
+          { title: '每个 Token 生成 Q、K、V 三个角色', explanation: '进入注意力层后，每个 Token 向量会通过三组权重矩阵投影成 Query（我想找什么）、Key（我有什么标签）和 Value（我携带的实际内容）。', focus: 'qkv', note: '类比数据库查询：Query 像检索条件，Key 像索引键，Value 像命中的记录内容。' },
+          { title: '用 Q 和所有 K 计算相关性分数', explanation: '当前词的 Query 会和句子里前面所有词的 Key 做点积，分数越高代表两者越相关。比如读到“它断电了”中的“它”，会和前文“2号充电桩”算出高分。', focus: 'scores', note: '因为每个词都要和前面的词两两比对，长文本的计算量会随长度平方增长。' },
+          { title: 'Softmax 归一成注意力权重', explanation: '相关性分数经过缩放与 Softmax 后，变成一组加起来等于 1 的百分比权重。同时因果掩码（Causal Mask）会遮住后面的词，防止生成时“偷看答案”。', focus: 'weights', note: '多头注意力（Multi-Head）等于同时开多组视角：有的盯指代，有的盯语法，有的盯时间。' },
+          { title: '按权重加权汇总 Value', explanation: '模型把所有词的 Value 按注意力权重加权相加，得到融合了上下文的新向量。此时“它”的向量里已经吸收了“2号充电桩”的语义。', focus: 'context', note: '同一个词在不同句子里（如“苹果手机”vs“吃苹果”）汇总后的向量完全不同。' },
+          { title: '前馈网络与多层堆叠提炼语义', explanation: '注意力层负责“词与词之间交换信息”，紧跟其后的前馈网络（FFN/MoE）负责“对每个位置做深层加工与知识提取”。几十层堆叠后就能理解复杂推理。', focus: 'ffn', note: '一般认为模型记住的大量事实知识，主要沉淀在各层 FFN 的参数矩阵中。' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'llm-generation',
+    domain: 'llm',
+    title: '02. 生成、训练与推理',
+    lessons: [
+      {
+        id: 'llm-autoregressive', title: '自回归生成与采样', level: '核心概念', time: '9 分钟',
+        summary: '看清大模型为什么逐字流式输出，以及 Temperature 和 Top-P 控制了什么。', diagram: 'llm-generation',
+        steps: [
+          { title: '最后一层输出全词表打分', explanation: '经过所有 Transformer 层后，模型只用最后一个位置的向量映射到整个词表（比如 15 万个候选 Token），给每个候选词打出一个原始分数（Logits）。', focus: 'logits', note: '大模型本质上是在做一道极其庞大、连续进行的“下一个词概率预测”题。' },
+          { title: '转成下一个词的概率分布', explanation: 'Softmax 把打分变成概率分布，比如“退款 62%”、“取消 21%”、“重试 9%”。Temperature 越低，分布越尖锐、越保守；越高，低概率词越有机会被选中。', focus: 'probs', note: '写代码或抽结构化 JSON 时通常把 Temperature 调低（如 0~0.2）以保证稳定。' },
+          { title: '按 Top-P / Top-K 采样选出 1 个词', explanation: '为了避免每次只挑最高分导致机械重复，也不至于抽到离谱乱码，解码器通常只在累计概率前 P（如 Top-P=0.9）的候选集合里随机抽样 1 个 Token。', focus: 'sampling', note: '这就是同一个问题问两次，模型表述略有不同但意思相近的原因。' },
+          { title: '拼回上下文，循环吐出下一字', explanation: '选出的新 Token 会立刻拼到输入末尾，作为下一轮预测的上下文，直到吐出结束标记（EOS）或达到长度上限。这也是前端能用 SSE 逐字流式展示的原因。', focus: 'loop', note: '推理过程是串行一步步吐字的，所以输出越长，整体耗时越长。' },
+        ],
+      },
+      {
+        id: 'llm-training', title: '预训练、微调与对齐', level: '基础原理', time: '9 分钟',
+        summary: '分清底座模型如何从“续写机器”演变成“会按指令做事的助手”。', diagram: 'llm-training',
+        steps: [
+          { title: '预训练：海量语料里学世界规律', explanation: '在万亿级网页、书籍和代码上反复做“预测下一个词”，模型学会了语言语法、常识推理和编程模式。但此时的基座模型只会接着往下续写，还不太会回答问题。', focus: 'pretrain', note: '预训练算力成本最高，决定了模型智商和知识面的天花板。' },
+          { title: '指令微调（SFT）：学会对话格式', explanation: '用高质量的“用户提问 → 理想回答”样本继续训练，让模型学会遵循指令、分点作答、按 JSON 输出。这个阶段数据量远小于预训练，但质量要求极高。', focus: 'sft', note: '如果微调数据里包含大量脏样本，反而会破坏底座原有的推理能力。' },
+          { title: '偏好对齐（RLHF / DPO）：学会权衡好坏', explanation: '同一个问题往往有多种合理回答。对齐阶段用人类或强模型的偏好对比（更好 vs 更差），教模型更诚实、有条理、拒绝危险操作，并减少胡编乱造。', focus: 'rlhf', note: '近年来推理模型还会在这一阶段引入可验证奖励的强化学习（RLVR）来提升解题深度。' },
+          { title: '上线推理：权重冻结，靠上下文工作', explanation: '模型部署到线上后参数默认不再变化。你在对话里纠正它，只是把纠正内容放进了当前上下文窗口，换一个新会话模型并不会“永久记住”。', focus: 'serve', note: '企业想让模型掌握私有业务知识，通常优先用 Prompt/RAG，而不是动辄重新微调。' },
+        ],
+      },
+      {
+        id: 'llm-kv-cache', title: 'KV Cache 与上下文窗口', level: '性能机制', time: '10 分钟',
+        summary: '从 Prefill、Decode 和显存占用，看懂首字延迟与长上下文成本。', diagram: 'llm-kvcache',
+        steps: [
+          { title: 'Prefill 阶段：一次性吃下整段提示词', explanation: '收到请求后，模型会把整个输入 Prompt（系统提示词 + 历史对话 + 文档）并行算完一遍，得到第一个输出 Token。这段耗时决定了首字延迟（TTFT）。', focus: 'prefill', note: 'Prompt 越长，Prefill 计算量越大，用户等待“开始冒字”的时间就越长。' },
+          { title: '把算过的 Key 和 Value 存进缓存', explanation: '如果不缓存，每吐一个新字都要把前面几万个字重新算一遍。推理引擎会把每个历史 Token 在各层的 K、V 向量缓存在 GPU 显存里，这就是 KV Cache。', focus: 'cache', note: '类比 Java 缓存：用显存空间换算力时间，避免每一步都重复全量计算。' },
+          { title: 'Decode 阶段：只算最新一个 Token', explanation: '有了 KV Cache 后，生成第 N 个字时只需计算最新 Token 的 Q、K、V，再和缓存里的历史 K、V 做注意力运算。此时瓶颈从算力转向显存带宽。', focus: 'decode', note: '所以长输出场景下，单个请求的吐字速度往往受限于显存读取速度。' },
+          { title: '并发一高，显存很快被 KV Cache 吃满', explanation: '每个并发请求、每一层、每一个上下文 Token 都要占一份 KV Cache。现代推理框架（如 vLLM）通过 PagedAttention 像操作系统分页一样管理显存，减少碎片。', focus: 'memory', note: '固定不变的系统提示词还可以开启 Prefix Caching，在多次请求之间直接复用缓存。' },
+          { title: '上下文窗口不是越大越免费', explanation: '即便模型标称支持 128K 甚至 1M 上下文，把整堆无关日志全塞进去不仅费用飙升、首字变慢，还可能出现“大海捞针”式的注意力分散。', focus: 'window', note: '工程上要做好上下文裁剪、历史摘要和按需检索，而不是无脑全量塞入。' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'llm-engineering',
+    domain: 'llm',
+    title: '03. Java 工程落地',
+    lessons: [
+      {
+        id: 'llm-rag', title: 'RAG 检索增强生成', level: '工程架构', time: '10 分钟',
+        summary: '把私有文档和业务规则变成可检索外挂，让大模型基于真实依据作答。', diagram: 'llm-rag',
+        steps: [
+          { title: '离线切块：把文档拆成合适粒度', explanation: '先将制度文档、接口说明或工单手册按章节/段落切成 Chunk，并保留一定重叠区间，避免关键前提和结论被生硬截断在两块里。', focus: 'chunk', note: '切得太碎会丢上下文，切得太大又会混入大量无关噪音。' },
+          { title: '向量化并写入检索引擎', explanation: '用 Embedding 模型把每个文本块转成语义向量，连同原文和元数据（如业务线、生效时间、权限范围）一起写入向量库或支持混合检索的搜索引擎。', focus: 'index', note: '业务里常把“向量语义检索 + BM25 关键词检索”合并，防止订单号、错误码查不到。' },
+          { title: '在线检索与重排（Rerank）', explanation: '用户提问时，先检索出 Top-K 候选片段，再用 Rerank 模型精排并按权限过滤，只留下最相关的 3~5 段高信噪比依据。', focus: 'retrieve', note: 'RAG 效果不好，八成问题出在“召回错了文档”或“没做权限隔离”，而不是模型不够聪明。' },
+          { title: '拼装 Prompt 约束模型基于依据作答', explanation: 'Java 服务把检索到的片段和用户问题拼成结构化 Prompt，明确要求“只依据给定资料回答，找不到就直说不知道，并标出引用来源”。', focus: 'prompt', note: '把业务规则放在外部知识库里，规则变更时只需更新索引，不用重新训练模型。' },
+          { title: '返回可追溯答案并持续评估', explanation: '前端展示答案与原文出处，后端记录召回命中率、用户点踩和幻觉案例（Eval 集），持续优化切块策略和提示词。', focus: 'eval', note: 'RAG 解决“不知道最新私有知识”的问题，不适合替代强事务性的精准查库。' },
+        ],
+      },
+      {
+        id: 'llm-agent-mcp', title: 'Tool Calling、MCP 与 Agent', level: '工程实践', time: '11 分钟',
+        summary: '看懂大模型如何通过工具调用和 MCP 协议接入 Java 后端服务，完成多步任务。', diagram: 'llm-agent',
+        steps: [
+          { title: '模型只负责“决策调用什么”，不直接连库', explanation: '在请求模型时，后端会把可用工具的 JSON Schema（名称、作用、参数类型）一并传给模型。模型看到“查充电订单状态”后，不会瞎编，而是输出结构化的调用请求。', focus: 'decision', note: '安全边界很重要：模型永远不能直接执行任意 SQL，只能调用后端声明好的受控工具。' },
+          { title: 'MCP 统一工具接入协议', explanation: '以前每接一个数据源都要为不同框架写适配代码。MCP（Model Context Protocol）像 AI 世界的 USB-C，用统一协议暴露工具、资源和提示词，方便跨客户端复用。', focus: 'mcp', note: 'Java 侧可以用 Spring AI / LangChain4j 或独立 MCP Server 暴露内部查询与诊断能力。' },
+          { title: 'Java 后端执行真实工具并做好兜底', explanation: '收到模型的 Tool Call 指令后，由 Java 服务校验用户权限、参数合法性、幂等性和超时限制，再去调用订单/设备微服务，把结构化结果返回给模型。', focus: 'java', note: '写操作（如发起退款、远程断电）必须加人工确认、限流与审计日志，不能全自动盲跑。' },
+          { title: 'Observation 回填，形成 Agent 循环', explanation: '工具返回的结果（Observation）会放回对话上下文，模型据此判断：信息够了就直接总结回答，不够就继续规划下一步调用，这就是 ReAct / Agent 循环。', focus: 'loop', note: '工程上一定要设置最大步数（Max Steps）、总超时和预算上限，防止 Agent 陷入死循环。' },
+          { title: '可观测性与降级：把 AI 当成不可靠外部依赖', explanation: '在生产环境里，大模型可能超时、限流或输出格式漂移。Java 后端要用链路追踪记录每一步 Prompt、Tool 入参出参、Token 消耗，并准备好校验重试与规则兜底。', focus: 'guard', note: '这正是资深 Java 工程师最大的优势：把不确定的模型能力，封装成稳定可控的企业级服务。' },
+        ],
+      },
+    ],
+  },
 ];
 
 const allWarehouseLessons = warehouseSections.flatMap(section => section.lessons.map(lesson => ({ ...lesson, domain: section.domain, sectionId: section.id, sectionTitle: section.title })));
@@ -190,14 +285,15 @@ const allWarehouseLessons = warehouseSections.flatMap(section => section.lessons
 const javaDomains = [
   { id: 'warehouse', kicker: '数据工程', title: '数据仓库', subtitle: '从数据分层与建模，走到数据加工和可靠性实践。', diagram: 'warehouse', courseCount: 8, tags: ['基础认知', '分层与建模', 'ETL 与批流', '工程实践'] },
   { id: 'netty', kicker: '网络通信', title: 'Netty 核心原理', subtitle: '理解事件循环、Pipeline、ByteBuf 与 TCP 协议解码。', diagram: 'netty', courseCount: 6, tags: ['Reactor 线程', 'Channel 周期', 'Pipeline 链路', 'ByteBuf 与拆包'] },
+  { id: 'llm', kicker: 'AI 工程', title: '大模型底层原理', subtitle: '从 Token、自注意力与推理机制，走到 RAG 与 Agent 工程落地。', diagram: 'llm', courseCount: 7, tags: ['Token 与向量', 'Self-Attention', 'KV Cache 推理', 'RAG 与 Agent'] },
 ];
 
 function renderJavaCatalog() {
   return `${renderHeader(true)}<main class="java-domain-page">
     <div class="knowledge-breadcrumb"><button data-action="home">首页</button><i>/</i><b>Java 技术知识</b></div>
     <section class="java-domain-heading"><p class="eyebrow"><span></span> JAVA 技术专栏</p><h1>选择一个知识方向</h1><p>按主题进入课程，跟着图解逐步理解核心概念与工程权衡。</p></section>
-    <section class="java-domain-grid" aria-label="Java 知识方向">${javaDomains.map((domain, index) => `<button class="java-domain-card java-domain-${domain.id}" data-action="select-java-domain" data-domain-id="${domain.id}"><span class="java-domain-kicker">方向 0${index + 1} <i>${domain.courseCount} 个专题</i></span><span class="java-domain-art" aria-hidden="true">${domain.diagram === 'warehouse' ? '<i>ODS</i><b>→</b><i>DWD</i><b>→</b><i>ADS</i>' : '<i class="netty-art-node">TCP</i><b>→</b><i class="netty-art-node">EventLoop</i><b>→</b><i class="netty-art-node">Handler</i>'}</span><strong>${domain.title}</strong><span class="java-domain-subtitle">${domain.kicker}</span><span class="java-domain-description">${domain.subtitle}</span><span class="java-domain-tags" aria-hidden="true">${domain.tags.map(tag => `<i>${tag}</i>`).join('')}</span><span class="java-domain-footer">进入课程 <span aria-hidden="true">→</span></span></button>`).join('')}</section>
-    <footer class="home-footer java-catalog-footer"><span>循序渐进，看懂底层架构与数据链路。</span><span>Java 技术知识专栏 · 持续整理中</span></footer>
+    <section class="java-domain-grid" aria-label="Java 知识方向">${javaDomains.map((domain, index) => `<button class="java-domain-card java-domain-${domain.id}" data-action="select-java-domain" data-domain-id="${domain.id}"><span class="java-domain-kicker">方向 0${index + 1} <i>${domain.courseCount} 个专题</i></span><span class="java-domain-art" aria-hidden="true">${domain.diagram === 'warehouse' ? '<i>ODS</i><b>→</b><i>DWD</i><b>→</b><i>ADS</i>' : domain.diagram === 'netty' ? '<i class="netty-art-node">TCP</i><b>→</b><i class="netty-art-node">EventLoop</i><b>→</b><i class="netty-art-node">Handler</i>' : '<i class="llm-art-node">Token</i><b>→</b><i class="llm-art-node">Attention</i><b>→</b><i class="llm-art-node">Agent</i>'}</span><strong>${domain.title}</strong><span class="java-domain-subtitle">${domain.kicker}</span><span class="java-domain-description">${domain.subtitle}</span><span class="java-domain-tags" aria-hidden="true">${domain.tags.map(tag => `<i>${tag}</i>`).join('')}</span><span class="java-domain-footer">进入课程 <span aria-hidden="true">→</span></span></button>`).join('')}</section>
+    <footer class="home-footer java-catalog-footer"><span>循序渐进，看懂底层架构、数据链路与 AI 工程。</span><span>Java 技术知识专栏 · 持续整理中</span></footer>
   </main>`;
 }
 
@@ -207,6 +303,106 @@ function box(title, subtitle = '', id = '') {
 
 function nettyNode(id, title, subtitle = '') {
   return `<div class="netty-node node-${id}"><b>${title}</b>${subtitle ? `<span>${subtitle}</span>` : ''}</div>`;
+}
+
+function llmNode(id, title, subtitle = '', badge = '') {
+  return `<div class="llm-node node-${id}">${badge ? `<small>${badge}</small>` : ''}<b>${title}</b>${subtitle ? `<span>${subtitle}</span>` : ''}</div>`;
+}
+
+function renderLlmDiagram(type) {
+  if (type === 'llm-token') {
+    return `<div class="llm-pipeline-diagram">
+      ${llmNode('raw', '原始文本', '“订单超时退款”', '输入')}<i>→</i>
+      ${llmNode('tokenizer', 'Tokenizer 切词', '[订单][超时][退款] → [1842, 9021, 5310]', 'BPE 词表')}<i>→</i>
+      ${llmNode('embedding', 'Embedding 向量', '[0.18, -0.42, 0.76, …]', '高维语义空间')}<i>→</i>
+      ${llmNode('position', '位置编码 RoPE', '保留词序与相对距离', '送入模型')}
+      <div class="llm-token-strip node-tokenizer"><span>“订单” → <b>1842</b></span><span>“超时” → <b>9021</b></span><span>“退款” → <b>5310</b></span></div>
+    </div>`;
+  }
+  if (type === 'llm-attention') {
+    return `<div class="llm-attention-diagram">
+      <div class="llm-attn-row">
+        ${llmNode('qkv', '生成 Q / K / V', '查询 · 索引键 · 内容值', '线性投影')}<i>→</i>
+        ${llmNode('scores', 'Q · Kᵀ 算相关性', '“它” ↔ “2号充电桩” 高分', '两两匹配')}<i>→</i>
+        ${llmNode('weights', 'Softmax + Mask', '权重和为 1 · 遮住后文', '多头视角')}<i>→</i>
+        ${llmNode('context', '加权汇总 Value', '融合上下文的新向量', '语义对齐')}
+      </div>
+      <div class="llm-attn-example node-weights">
+        <span>句子：<b>2号充电桩</b> 离线了，<b>它</b> 需要重启</span>
+        <div class="llm-weight-bars">
+          <div><label>2号充电桩</label><i style="width:76%"></i><b>0.76</b></div>
+          <div><label>离线了</label><i style="width:16%"></i><b>0.16</b></div>
+          <div><label>其他词</label><i style="width:8%"></i><b>0.08</b></div>
+        </div>
+      </div>
+      <div class="llm-attn-ffn">${llmNode('ffn', '前馈网络 FFN / MoE + 残差层归一化', '提炼深层语义与参数知识 · 堆叠几十层', '逐层加工')}</div>
+    </div>`;
+  }
+  if (type === 'llm-generation') {
+    return `<div class="llm-gen-diagram">
+      <div class="llm-gen-flow">
+        ${llmNode('logits', '全词表打分', '15 万候选 Token 分数', 'Logits')}<i>→</i>
+        ${llmNode('probs', 'Softmax + Temperature', '低温更稳 · 高温更多样', '概率分布')}<i>→</i>
+        ${llmNode('sampling', 'Top-P / Top-K 采样', '从高概率候选选 1 个词', '输出 1 Token')}
+      </div>
+      <div class="llm-prob-bars node-probs">
+        <span>候选下一个词概率示例（输入：“订单超时自动 ___”）</span>
+        <div><label>退款</label><i style="width:62%"></i><b>62%</b></div>
+        <div><label>取消</label><i style="width:21%"></i><b>21%</b></div>
+        <div><label>重试</label><i style="width:9%"></i><b>9%</b></div>
+      </div>
+      <div class="llm-loop-bar node-loop">↩ 选出的新 Token 拼回输入末尾，循环预测直到 EOS 结束（SSE 流式逐字输出）</div>
+    </div>`;
+  }
+  if (type === 'llm-training') {
+    return `<div class="llm-train-diagram">
+      ${llmNode('pretrain', '1. 预训练 Pretrain', '万亿级语料续写 · 学语言与常识', '底座能力')}<i>→</i>
+      ${llmNode('sft', '2. 指令微调 SFT', '问答样本 · 学会按指令与格式作答', '听懂要求')}<i>→</i>
+      ${llmNode('rlhf', '3. 偏好对齐 RLHF/DPO', '优劣对比 · 更诚实、有条理、安全', '价值观对齐')}<i>→</i>
+      ${llmNode('serve', '4. 线上推理服务', '权重冻结 · 靠 Prompt / RAG 注入业务', '生产运行')}
+    </div>`;
+  }
+  if (type === 'llm-kvcache') {
+    return `<div class="llm-kv-diagram">
+      <div class="llm-kv-lanes">
+        <div class="llm-kv-card node-prefill"><small>阶段 1 · 首字延迟 TTFT</small><b>Prefill（预填充）</b><span>并行吃下整段 Prompt，算力密集</span></div>
+        <i>→</i>
+        <div class="llm-kv-card node-cache"><small>显存复用核心</small><b>KV Cache 显存池</b><span>缓存历史各层 K/V · PagedAttention 分页</span></div>
+        <i>→</i>
+        <div class="llm-kv-card node-decode"><small>阶段 2 · 吐字速度</small><b>Decode（逐字解码）</b><span>每步只算最新 1 Token，显存带宽受限</span></div>
+      </div>
+      <div class="llm-kv-notes">
+        <div class="llm-kv-pill node-memory">并发 × 层数 × 长度 = 显存占用（可配合 Prefix Caching）</div>
+        <div class="llm-kv-pill node-window">上下文窗口越大越贵且易注意力分散 → 按需裁剪与检索</div>
+      </div>
+    </div>`;
+  }
+  if (type === 'llm-rag') {
+    return `<div class="llm-rag-diagram">
+      <div class="llm-rag-lane">
+        <small>离线建库</small>
+        ${llmNode('chunk', '文档切块 Chunk', '按章节分段并保留重叠')}<i>→</i>
+        ${llmNode('index', '向量化 + 混合索引', 'Embedding + BM25 + 权限标签')}
+      </div>
+      <div class="llm-rag-lane is-online">
+        <small>在线问答</small>
+        ${llmNode('retrieve', '召回 + Rerank', '语义/关键词检索并精排')}<i>→</i>
+        ${llmNode('prompt', '拼装带依据 Prompt', '要求按资料作答并标引用')}<i>→</i>
+        ${llmNode('eval', '可追溯回答 + Eval', '展示出处 · 持续追踪幻觉')}
+      </div>
+    </div>`;
+  }
+  return `<div class="llm-agent-diagram">
+    <div class="llm-agent-row">
+      ${llmNode('decision', '模型决策 Tool Call', '输出结构化函数名与参数', '不直接连库')}<i>→</i>
+      ${llmNode('mcp', 'MCP / 工具声明层', '统一 Schema · 跨客户端复用', '标准协议')}<i>→</i>
+      ${llmNode('java', 'Java 业务服务执行', '鉴权 · 幂等 · 查单/操作', '可控落地')}
+    </div>
+    <div class="llm-agent-bottom">
+      <div class="llm-loop-bar node-loop">↩ Observation 结果回填上下文 → 判断继续调用或总结答复（限制 Max Steps）</div>
+      <div class="llm-kv-pill node-guard">生产护栏：超时重试 · 写操作人工确认 · 全链路追踪与规则降级</div>
+    </div>
+  </div>`;
 }
 
 function renderNettyDiagram(type) {
@@ -219,6 +415,7 @@ function renderNettyDiagram(type) {
 }
 
 function renderDiagram(type) {
+  if (type.startsWith('llm-')) return renderLlmDiagram(type);
   if (type.startsWith('netty-')) return renderNettyDiagram(type);
   if (type === 'overview') return `<div class="warehouse-flow-diagram"><div class="diagram-group"><small>业务数据源</small><div class="warehouse-node-stack">${box('订单库', '交易记录', 'sources')}${box('用户库', '账户与属性', 'sources')}${box('业务日志', '行为事件', 'sources')}</div></div><i class="warehouse-connector">→</i><div class="warehouse-node node-process"><b>采集与加工</b><span>清洗 · 关联 · 汇总</span><small>数据链路</small></div><i class="warehouse-connector">→</i>${box('数据仓库', '统一口径 · 历史数据', 'warehouse')}<i class="warehouse-connector">→</i><div class="diagram-group"><small>数据使用方</small><div class="warehouse-node-stack">${box('经营报表', '指标分析', 'consumers')}${box('数据服务', '应用查询', 'consumers')}</div></div></div>`;
   if (type === 'workloads') return `<div class="warehouse-compare-diagram"><article class="workload-card node-oltp"><small>在线交易 · OLTP</small>${box('订单服务', '提交订单')}${box('业务数据库', '事务读写')}</article><div class="workload-bridge node-bridge"><span>数据同步与加工</span><i>→</i></div><article class="workload-card node-olap"><small>分析查询 · OLAP</small>${box('数据仓库', '历史明细与汇总')}${box('月销售分析', '地区 × 商品 × 时间')}</article></div>`;
@@ -242,7 +439,7 @@ function renderDataWarehouse(state) {
   const lessonNav = domainSections.map(section => `<section class="warehouse-course-section"><button class="warehouse-course-heading" data-action="expand-warehouse-section" data-section-id="${section.id}" aria-expanded="true"><span>${esc(section.title)}</span><small>${section.lessons.length}</small></button><div class="warehouse-course-lessons">${section.lessons.map(item => `<button class="warehouse-lesson-link ${item.id === lesson.id ? 'is-current' : ''}" data-action="select-warehouse-lesson" data-lesson-id="${item.id}" ${item.id === lesson.id ? 'aria-current="page"' : ''}><span>${esc(item.title)}</span><small>${esc(item.level)}</small></button>`).join('')}</div></section>`).join('');
   const domainTitle = javaDomains.find(domain => domain.id === javaDomain)?.title ?? 'Java 技术知识';
   return `${renderHeader(true, true)}<main class="warehouse-shell domain-${javaDomain}">
-    <aside class="warehouse-course-nav" aria-label="Java 技术课程目录"><div class="warehouse-nav-title"><span class="warehouse-nav-mark">J</span><div><small>JAVA 技术专栏</small><h2>Java 技术知识</h2></div></div><p class="warehouse-nav-intro">从基础原理到工程实践</p><div class="warehouse-nav-count">课程目录 <span>${lessonCount} 课</span></div><nav>${lessonNav}</nav><div class="warehouse-nav-foot">数据工程 · 网络通信 · 工程实践</div></aside>
+    <aside class="warehouse-course-nav" aria-label="Java 技术课程目录"><div class="warehouse-nav-title"><span class="warehouse-nav-mark">J</span><div><small>JAVA 技术专栏</small><h2>Java 技术知识</h2></div></div><p class="warehouse-nav-intro">从基础原理到工程实践</p><div class="warehouse-nav-count">课程目录 <span>${lessonCount} 课</span></div><nav>${lessonNav}</nav><div class="warehouse-nav-foot">数据工程 · 网络通信 · AI 工程</div></aside>
     <section class="warehouse-center" aria-label="课程图解"><div class="warehouse-breadcrumb"><button data-action="home">首页</button><i>/</i><button data-action="java-home">Java 技术</button><i>/</i><span>${esc(domainTitle)}</span><i>/</i><b>${esc(lesson.sectionTitle)}</b></div><header class="warehouse-lesson-heading"><div><p class="eyebrow">${esc(lesson.level)} <span class="title-dash">—</span> ${esc(lesson.time)}</p><h1>${esc(lesson.title)}</h1><p>${esc(lesson.summary)}</p></div><span class="warehouse-lesson-count">${domainLessons.indexOf(lesson) + 1} / ${lessonCount} 课</span></header><div class="warehouse-diagram-card"><div class="warehouse-diagram-topline"><span><i></i> 知识图解</span><span>步骤 ${stepIndex + 1} / ${lesson.steps.length}</span></div><div class="warehouse-diagram-stage">${diagram}</div><div class="warehouse-diagram-legend"><span><i></i> 数据流向</span><span><i></i> 当前讲解</span><span><i></i> 数据处理</span></div></div><div class="warehouse-step-track"><div class="warehouse-track-heading"><b>本课内容</b><span>第 ${stepIndex + 1} 步，共 ${lesson.steps.length} 步</span></div><div class="warehouse-step-items">${lesson.steps.map((item, index) => `<button class="warehouse-step-item ${index === stepIndex ? 'is-current' : ''} ${index < stepIndex ? 'is-past' : ''}" data-action="warehouse-step" data-step-index="${index}" ${index === stepIndex ? 'aria-current="step"' : ''}><i>${index + 1}</i><span>${esc(item.title)}</span></button>`).join('')}</div></div></section>
     <aside class="warehouse-explainer" aria-label="当前步骤讲解"><article class="warehouse-explanation-card"><div class="warehouse-explanation-topline"><span>第 ${stepIndex + 1} / ${lesson.steps.length} 步</span><b>${esc(lesson.level)}</b></div><h2>${esc(step.title)}</h2><p class="warehouse-explanation-copy">${esc(step.explanation)}</p><div class="warehouse-example-note"><span>例子与提示</span><p>${esc(step.note)}</p></div><div class="warehouse-step-navigation"><button data-action="warehouse-previous" ${stepIndex === 0 ? 'disabled' : ''}>${icon('back', 15)} 上一步</button><button class="warehouse-next-button" data-action="warehouse-next" ${stepIndex === lesson.steps.length - 1 ? 'disabled' : ''}>下一步 ${icon('arrow', 15)}</button></div></article><article class="warehouse-learning-card"><b>本课要点</b><p>${esc(lesson.summary)}</p><span>理解流程后，再看具体工具和实现方式。</span></article><button class="warehouse-home-link" data-action="home">${icon('back', 15)} 回到学习首页</button></aside>
   </main>`;

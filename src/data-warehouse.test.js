@@ -19,6 +19,13 @@ test('warehouse lessons give layered modeling and engineering topics enough deta
     'netty-pipeline': 5,
     'netty-bytebuf': 4,
     'netty-framing': 5,
+    'llm-token-embedding': 4,
+    'llm-attention': 5,
+    'llm-autoregressive': 4,
+    'llm-training': 4,
+    'llm-kv-cache': 5,
+    'llm-rag': 5,
+    'llm-agent-mcp': 5,
   };
 
   for (const lesson of allWarehouseLessons) {
@@ -59,10 +66,13 @@ test('Java entry opens a subject chooser with data warehouse and Netty as parall
   assert.equal(state.view, 'java-catalog');
   assert.ok(html.includes('data-action="select-java-domain" data-domain-id="warehouse"'));
   assert.ok(html.includes('data-action="select-java-domain" data-domain-id="netty"'));
+  assert.ok(html.includes('data-action="select-java-domain" data-domain-id="llm"'));
   assert.ok(html.includes('数据仓库'));
   assert.ok(html.includes('Netty'));
+  assert.ok(html.includes('大模型底层原理'));
   assert.ok(html.includes('8 个专题'));
   assert.ok(html.includes('6 个专题'));
+  assert.ok(html.includes('7 个专题'));
 });
 
 test('opening a Java subject limits the lesson directory to that subject', () => {
@@ -122,6 +132,34 @@ test('each warehouse step highlights a related part of its diagram', () => {
       const state = transition(createInitialState(), { type: 'select-warehouse-lesson', lessonId: lesson.id });
       const html = renderApp(transition(state, { type: 'warehouse-step', index }));
       assert.ok(html.includes('is-focused'), `${lesson.title} / ${lesson.steps[index].title} should highlight its diagram`);
+    }
+  }
+});
+
+test('LLM subject opens its 3-chapter curriculum and highlights diagram nodes on every step', () => {
+  let state = transition(createInitialState(), { type: 'java-home' });
+  state = transition(state, { type: 'select-java-domain', domainId: 'llm' });
+  const initialHtml = renderApp(state);
+
+  assert.equal(state.view, 'java-course');
+  assert.equal(state.javaDomain, 'llm');
+  assert.equal(state.warehouseLessonId, 'llm-token-embedding');
+  assert.ok(initialHtml.includes('大模型底层原理'));
+  assert.ok(initialHtml.includes('01. 文本与注意力'));
+  assert.ok(initialHtml.includes('02. 生成、训练与推理'));
+  assert.ok(initialHtml.includes('03. Java 工程落地'));
+  assert.ok(!initialHtml.includes('数仓分层'));
+  assert.ok(!initialHtml.includes('Netty 核心原理'));
+
+  const llmLessons = allWarehouseLessons.filter(item => item.domain === 'llm');
+  assert.equal(llmLessons.length, 7);
+  for (const lesson of llmLessons) {
+    for (let index = 0; index < lesson.steps.length; index++) {
+      const lessonState = transition(state, { type: 'select-warehouse-lesson', lessonId: lesson.id });
+      const stepState = transition(lessonState, { type: 'warehouse-step', index });
+      const html = renderApp(stepState);
+      assert.ok(html.includes(`node-${lesson.steps[index].focus} is-focused`), `${lesson.title} / ${lesson.steps[index].title} should highlight node-${lesson.steps[index].focus}`);
+      assert.ok(html.includes(`步骤 ${index + 1} / ${lesson.steps.length}`));
     }
   }
 });

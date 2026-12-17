@@ -32,7 +32,7 @@ export function transition(state, action) {
     case 'home': return createInitialState();
     case 'java-home': return { ...state, view: 'java-catalog' };
     case 'select-java-domain': {
-      const javaDomain = action.domainId === 'netty' ? 'netty' : 'warehouse';
+      const javaDomain = ['warehouse', 'netty', 'llm'].includes(action.domainId) ? action.domainId : 'warehouse';
       const lessons = allWarehouseLessons.filter(item => item.domain === javaDomain);
       const expandedWarehouseSectionIds = [...new Set(lessons.map(lesson => lesson.sectionId))];
       return {
