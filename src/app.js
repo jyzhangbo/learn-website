@@ -250,5 +250,25 @@ if (root) {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
   });
+  window.addEventListener('keydown', event => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.target?.closest?.('input, textarea, select')) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (state.view === 'java-course' || state.view === 'java') {
+      const next = transition(state, { type: event.key === 'ArrowRight' ? 'warehouse-next' : 'warehouse-previous' });
+      if (next.warehouseStepIndex !== state.warehouseStepIndex) {
+        event.preventDefault();
+        state = next;
+        render();
+      }
+    } else if (state.view === 'lesson') {
+      const next = transition(state, { type: event.key === 'ArrowRight' ? 'next' : 'previous' });
+      if (next.stepIndex !== state.stepIndex) {
+        event.preventDefault();
+        state = next;
+        render();
+      }
+    }
+  });
   render();
 }

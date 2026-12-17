@@ -1358,12 +1358,19 @@ body {
 .warehouse-shell.domain-netty .warehouse-lesson-link.is-current small {
   color: #4c6d84;
 }
+.warehouse-center {
+  height: auto;
+  min-height: calc(100dvh - 104px);
+}
 .warehouse-diagram-card {
   border-color: #e2dbd0;
   background: #fffefa;
   box-shadow: 0 8px 24px rgba(64, 52, 36, .06);
 }
 .warehouse-diagram-stage {
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: clamp(18px, 2.6vh, 34px) clamp(18px, 2.4vw, 36px);
   background-color: #fcfbf7;
   background-image:
     radial-gradient(circle at 50% 50%, rgba(255, 254, 250, .55) 0%, transparent 70%),
@@ -2422,6 +2429,293 @@ body {
   .llm-agent-row {
     flex-wrap: wrap;
   }
+}
+
+/* Progressive animated SVG stage for LLM lessons (inspired by live step-by-step choreography) */
+.warehouse-diagram-stage .llm-stage.is-focused {
+  transform: none;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.llm-stage {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 760px);
+}
+.llm-svg-box {
+  width: 100%;
+  padding: 6px 4px;
+}
+.llm-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: Inter, "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+.svg-panel {
+  fill: #fffefa;
+  stroke: #e2dad0;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 6px 16px rgba(64, 52, 36, .06));
+}
+.svg-card-active {
+  fill: #fffefa;
+  stroke: #b9a7d6;
+  stroke-width: 1.8;
+  filter: drop-shadow(0 6px 14px rgba(88, 68, 128, .1));
+}
+.svg-card-coral {
+  fill: #fff6f2;
+  stroke: #d96d58;
+  stroke-width: 2.2;
+  filter: drop-shadow(0 8px 18px rgba(217, 109, 88, .18));
+}
+.svg-card-indigo {
+  fill: #f6f2fc;
+  stroke: #8c76b8;
+  stroke-width: 1.7;
+  filter: drop-shadow(0 4px 12px rgba(104, 85, 145, .1));
+}
+.svg-card-muted {
+  fill: #f7f4ee;
+  stroke: #dfd8cc;
+  stroke-width: 1.3;
+}
+.svg-card-masked {
+  fill: #f2eee6;
+  stroke: #c9bfb0;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  opacity: .72;
+}
+.svg-badge-coral {
+  fill: #fde9e2;
+  stroke: #e39a88;
+  stroke-width: 1.4;
+}
+.svg-badge-indigo {
+  fill: #efe9fa;
+  stroke: #c4b2e2;
+  stroke-width: 1.4;
+}
+.svg-pill-warn {
+  fill: #fcf4df;
+  stroke: #e5cb8d;
+  stroke-width: 1.4;
+}
+.svg-pool-box {
+  fill: rgba(242, 236, 250, .48);
+  stroke: #9c86c4;
+  stroke-width: 1.6;
+  stroke-dasharray: 6 4;
+}
+.svg-dim {
+  opacity: .42;
+  transition: opacity .35s ease;
+}
+.svg-eyebrow {
+  fill: #726a62;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.svg-title-lg {
+  fill: #242a32;
+  font-size: 20px;
+  font-weight: 800;
+}
+.svg-title {
+  fill: #242a32;
+  font-size: 16px;
+  font-weight: 800;
+}
+.svg-title-coral {
+  fill: #bd523d;
+  font-size: 13px;
+  font-weight: 800;
+}
+.svg-bold-sm {
+  fill: #2d343e;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.svg-sub {
+  fill: #5a626e;
+  font-size: 12px;
+  font-weight: 500;
+}
+.svg-sub-xs {
+  fill: #6a727e;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.svg-mono-sm {
+  fill: #6a5894;
+  font-family: 'IBM Plex Mono', Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.svg-mono-xs {
+  fill: #6a727e;
+  font-family: 'IBM Plex Mono', Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.svg-mono-coral {
+  fill: #bd523d;
+  font-family: 'IBM Plex Mono', Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.svg-badge-text {
+  fill: #4e3b7a;
+  font-family: 'IBM Plex Mono', Consolas, monospace;
+  font-size: 13px;
+  font-weight: 800;
+}
+.svg-badge-text-sm {
+  fill: #4e3b7a;
+  font-size: 11px;
+  font-weight: 700;
+}
+.svg-pill-text-warn {
+  fill: #8c6423;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.svg-plus {
+  fill: #d96d58;
+  font-size: 18px;
+  font-weight: 800;
+}
+.svg-axis {
+  stroke: #d4cdc2;
+  stroke-width: 1.4;
+}
+.svg-dot-coral {
+  fill: #d96d58;
+  stroke: #fffefa;
+  stroke-width: 2.5;
+}
+.svg-dot-indigo {
+  fill: #6c5799;
+  stroke: #fffefa;
+  stroke-width: 2;
+}
+.svg-dot-muted {
+  fill: #a8a096;
+  stroke: #fffefa;
+  stroke-width: 2;
+}
+.svg-beam {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.svg-beam-accent {
+  stroke: #d96d58;
+  stroke-width: 2.4;
+}
+.svg-beam-coral-thick {
+  stroke: #d96d58;
+  stroke-width: 3.4;
+}
+.svg-beam-indigo {
+  stroke: #7c65ad;
+  stroke-width: 2.2;
+}
+.svg-beam-muted {
+  stroke: #b9b1a5;
+  stroke-width: 1.8;
+}
+.svg-beam-dashed {
+  stroke: #b4aba0;
+  stroke-width: 1.6;
+  stroke-dasharray: 5 5;
+}
+.svg-bar-track {
+  fill: #efeae1;
+}
+.svg-bar-coral {
+  fill: #d96d58;
+}
+.svg-bar-indigo {
+  fill: #7c65ad;
+}
+.svg-bar-muted {
+  fill: #c7bfb3;
+}
+.svg-bar-label {
+  fill: #fffefa;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.llm-readout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid #e7d8cc;
+  border-left: 4px solid #d96d58;
+  border-radius: 12px;
+  background: #fff9f5;
+  animation: llm-pop-in .42s cubic-bezier(.2, .85, .3, 1) both;
+}
+.llm-readout > span {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fde9e2;
+  color: #b8523e;
+  font-size: 11px;
+  font-weight: 800;
+}
+.llm-readout > b {
+  color: #2c323c;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+.llm-stage-hint {
+  color: #5b636e;
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.anim-pop {
+  animation: llm-pop-in .48s cubic-bezier(.2, .85, .3, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.anim-draw {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  animation: llm-draw-beam .72s cubic-bezier(.22, .8, .28, 1) both;
+  animation-delay: var(--d, 80ms);
+}
+.anim-grow {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: llm-bar-grow .68s cubic-bezier(.2, .85, .3, 1) both;
+  animation-delay: var(--d, 100ms);
+}
+@keyframes llm-pop-in {
+  from { opacity: 0; transform: translateY(10px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes llm-draw-beam {
+  from { stroke-dashoffset: 420; opacity: .25; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes llm-bar-grow {
+  from { transform: scaleX(0); opacity: .5; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .llm-stage * { animation: none !important; transition: none !important; stroke-dashoffset: 0 !important; }
 }
 
 @media (max-width: 1120px) and (min-width: 641px) {
