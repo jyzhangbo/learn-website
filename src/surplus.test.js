@@ -30,10 +30,10 @@ test('母题明确剩缺相加，两盈和两亏只计算差', () => {
   assert.ok(surplusLessons[3].steps.some(s => s.calculation?.op === '-' && s.calculation.result === 10));
 });
 
-test('首页四个专题切换会重置例题与步骤', () => {
+test('首页五个专题切换会重置例题与步骤', () => {
   const home = renderApp(createInitialState());
-  assert.ok(home.includes('归一问题') && home.includes('盈亏问题'));
-  assert.equal(topics.length, 4);
+  assert.ok(home.includes('归一问题') && home.includes('盈亏问题') && home.includes('图形计数'));
+  assert.equal(topics.length, 5);
   let state = transition(createInitialState(), { type: 'start' });
   state = transition(state, { type: 'step', index: 3 });
   state = transition(state, { type: 'select-topic', topicId: 'surplus' });
